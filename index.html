@@ -1,0 +1,2502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>五条悟 — 最强咒术师</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{
+    --bg:#F3F8FC;
+    --bg-2:#E8F1F8;
+    --blue:#9DBFD9;
+    --blue-1:#D8E6F1;
+    --ink:#33485E;
+    --hl:#BFDCEC;
+    --line:#D6E6F0;
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans SC","Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    font-weight:300;line-height:1.95;letter-spacing:.02em;
+    overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.03;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* ===== 全站动态薄云背景 ===== */
+  .cloud-layer{
+    position:fixed;inset:0;z-index:5;
+    pointer-events:none;background-size:200% 100%;
+    will-change:background-position;
+    /* 云层叠在正文之上，若用普通叠加会把深色文字“提亮”而削弱对比度；
+       multiply 让云同时压暗文字与背景，接近真实云影，文字对比度基本不变 */
+    mix-blend-mode:multiply;
+  }
+  /* 页面底色接近纯白，纯白云叠上去差值不足 1/255 等于不可见，
+     所以云用比底色更深的淡蓝灰，靠“云影”而不是“云白”呈现 */
+  .cloud-1{
+    background-image:
+      radial-gradient(26% 15% at 18% 24%, rgba(157,191,217,.8) 0%, rgba(157,191,217,0) 72%),
+      radial-gradient(22% 13% at 46% 10%, rgba(171,203,227,.75) 0%, rgba(171,203,227,0) 70%),
+      radial-gradient(30% 17% at 34% 60%, rgba(163,197,221,.78) 0%, rgba(163,197,221,0) 74%),
+      radial-gradient(18% 11% at 66% 40%, rgba(186,215,234,.7) 0%, rgba(186,215,234,0) 70%);
+    opacity:.5;
+    animation:cloudDrift1 24s linear infinite;
+  }
+  .cloud-2{
+    background-image:
+      radial-gradient(28% 14% at 72% 34%, rgba(174,204,226,.78) 0%, rgba(174,204,226,0) 72%),
+      radial-gradient(24% 12% at 12% 68%, rgba(163,197,221,.75) 0%, rgba(163,197,221,0) 70%),
+      radial-gradient(32% 16% at 50% 86%, rgba(186,215,234,.72) 0%, rgba(186,215,234,0) 74%),
+      radial-gradient(20% 10% at 88% 58%, rgba(171,203,227,.66) 0%, rgba(171,203,227,0) 70%);
+    opacity:.38;
+    animation:cloudDrift2 32s linear infinite reverse;
+  }
+  .cloud-3{
+    background-image:
+      radial-gradient(30% 16% at 30% 44%, rgba(186,215,234,.75) 0%, rgba(186,215,234,0) 72%),
+      radial-gradient(26% 14% at 82% 74%, rgba(157,191,217,.7) 0%, rgba(157,191,217,0) 70%),
+      radial-gradient(22% 12% at 58% 20%, rgba(174,204,226,.66) 0%, rgba(174,204,226,0) 70%);
+    opacity:.3;
+    animation:cloudDrift3 40s linear infinite;
+  }
+  /* 动画名与已有的 drift1/2/3（光斑位移）区分，避免互相覆盖 */
+  @keyframes cloudDrift1{0%{background-position:0 0;}100%{background-position:200% 0;}}
+  @keyframes cloudDrift2{0%{background-position:0 0;}100%{background-position:200% 0;}}
+  @keyframes cloudDrift3{0%{background-position:0 0;}100%{background-position:200% 0;}}
+  /* 暗色模式底色本来就深，multiply 乘浅色几乎无变化，
+     要换成 screen 让云"发亮"，同时压低透明度避免糊住亮色文字 */
+  body.dark .cloud-layer{mix-blend-mode:screen;}
+  body.dark .cloud-1{opacity:.1;}
+  body.dark .cloud-2{opacity:.08;}
+  body.dark .cloud-3{opacity:.06;}
+
+  /* ===== 鼠标 / 触屏点击波纹 ===== */
+  /* 页面底色接近纯白，纯白波纹几乎看不见，所以边框用站点主色蓝灰提可见度 */
+  .ripple{
+    position:fixed;border-radius:50%;
+    width:80px;height:80px;
+    background:rgba(255,255,255,.5);
+    border:1px solid rgba(120,165,200,.75);
+    transform:scale(0);
+    pointer-events:none;z-index:200;
+    animation:rippleAnim 1.2s ease-out forwards;
+  }
+  @keyframes rippleAnim{
+    0%{transform:scale(0);opacity:.9;}
+    100%{transform:scale(4);opacity:0;}
+  }
+  body.dark .ripple{
+    background:rgba(160,200,235,.16);
+    border-color:rgba(160,200,235,.4);
+  }
+
+  .bg-glow{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+  .bg-glow i{position:absolute;border-radius:50%;background:radial-gradient(circle, rgba(191,220,236,.35), transparent 70%);filter:blur(60px);}
+  .bg-glow i:nth-child(1){width:520px;height:520px;left:-140px;top:8%;animation:drift1 36s ease-in-out infinite;}
+  .bg-glow i:nth-child(2){width:640px;height:640px;right:-200px;top:32%;animation:drift2 44s ease-in-out infinite;}
+  .bg-glow i:nth-child(3){width:480px;height:480px;left:28%;bottom:2%;animation:drift3 40s ease-in-out infinite;}
+  @keyframes drift1{0%,100%{transform:translate(0,0);}50%{transform:translate(60px,40px);}}
+  @keyframes drift2{0%,100%{transform:translate(0,0);}50%{transform:translate(-70px,-50px);}}
+  @keyframes drift3{0%,100%{transform:translate(0,0);}50%{transform:translate(40px,-60px);}}
+  .progress{position:fixed;top:0;left:0;height:1px;width:0;background:var(--blue);z-index:60;transition:width .12s linear;}
+  .corner-eye{position:fixed;z-index:2;pointer-events:none;opacity:.16;}
+  .corner-eye.tl{top:88px;left:26px;}
+  .corner-eye.br{bottom:26px;right:26px;transform:rotate(180deg);}
+  .edge-deco{
+    position:fixed;z-index:2;pointer-events:none;writing-mode:vertical-rl;
+    font-family:"Yu Mincho","Hiragino Mincho ProN",serif;
+    font-size:10px;letter-spacing:.5em;color:rgba(157,191,217,.45);
+  }
+  .edge-left{left:24px;top:50%;transform:translateY(-50%);}
+  .edge-right{right:24px;bottom:96px;}
+  nav{
+    position:sticky;top:0;z-index:40;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:22px 7vw;background:rgba(243,248,252,.78);
+    backdrop-filter:blur(16px) saturate(1.1);
+    border-bottom:1px solid var(--line);
+  }
+  nav .brand{
+    font-family:"Cormorant Garamond","Times New Roman",serif;
+    font-size:12px;letter-spacing:.46em;font-weight:400;
+    color:var(--ink);cursor:pointer;transition:color .45s var(--ease);
+  }
+  nav .brand:hover{color:var(--blue);}
+  nav ul{display:flex;gap:26px;list-style:none;font-size:11px;letter-spacing:.22em;flex-wrap:wrap;}
+  nav a{color:#6F8599;text-decoration:none;position:relative;padding-bottom:5px;transition:color .45s var(--ease);}
+  nav a::after{content:"";position:absolute;left:0;bottom:0;width:0;height:1px;background:var(--blue);transition:width .45s var(--ease);}
+  nav a:hover{color:var(--ink);}
+  nav a:hover::after{width:100%;}
+  main{position:relative;z-index:2;}
+  /* HERO */
+  .hero{
+    position:relative;min-height:96vh;display:flex;align-items:center;
+    padding:0 7vw;overflow:hidden;
+    background:
+      radial-gradient(ellipse at 78% 42%, rgba(191,220,236,.55), transparent 58%),
+      radial-gradient(ellipse at 15% 75%, rgba(232,241,248,.9), transparent 60%),
+      linear-gradient(180deg, #FBFDFE 0%, var(--bg) 55%, var(--bg-2) 100%);
+  }
+  .hero-frost{
+    position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.14;
+    background-image:
+      linear-gradient(60deg, transparent 49.6%, rgba(157,191,217,.5) 49.8%, transparent 50%),
+      linear-gradient(-60deg, transparent 49.6%, rgba(157,191,217,.4) 49.8%, transparent 50%),
+      linear-gradient(90deg, transparent 49.7%, rgba(157,191,217,.3) 49.85%, transparent 50%);
+    background-size:180px 180px, 220px 220px, 260px 260px;
+    -webkit-mask-image:radial-gradient(ellipse at 72% 45%, #000 0%, transparent 62%);
+    mask-image:radial-gradient(ellipse at 72% 45%, #000 0%, transparent 62%);
+  }
+  .hero-figure{
+    position:absolute;right:5vw;top:50%;transform:translateY(-50%);
+    width:40%;max-width:540px;z-index:1;pointer-events:none;will-change:transform;
+  }
+  .hero-figure img{
+    width:100%;height:auto;display:block;opacity:.82;
+    filter:grayscale(30%) saturate(.55) contrast(.94) brightness(1.08);
+    -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 14%,#000 78%,transparent 100%);
+    mask-image:linear-gradient(180deg,transparent 0%,#000 14%,#000 78%,transparent 100%);
+  }
+  .hero-content{position:relative;z-index:3;max-width:680px;width:100%;padding:120px 0;}
+  .hero-kicker{display:flex;align-items:center;gap:18px;font-size:10px;letter-spacing:.62em;color:var(--blue);margin-bottom:48px;}
+  .hero-kicker::before{content:"";width:52px;height:1px;background:var(--blue);}
+  .hero-title{
+    font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",serif;
+    font-size:clamp(76px,13vw,180px);font-weight:300;line-height:.94;
+    letter-spacing:.02em;color:var(--ink);will-change:transform;
+  }
+  .hero-title .en{
+    display:block;font-family:"Cormorant Garamond","Times New Roman",serif;
+    font-size:.16em;font-weight:300;letter-spacing:.58em;color:var(--blue);
+    margin-top:36px;text-transform:uppercase;
+  }
+  .hero-line{
+    margin-top:62px;font-size:15px;letter-spacing:.3em;color:#6F8599;
+    font-weight:300;padding-left:24px;border-left:1px solid var(--line);
+  }
+  .hero-line .dot{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--blue);margin:0 14px;vertical-align:middle;}
+  .hero-meta{
+    margin-top:56px;display:flex;gap:48px;flex-wrap:wrap;
+    font-family:"Cormorant Garamond",serif;font-size:11px;
+    letter-spacing:.3em;color:rgba(111,133,153,.75);
+  }
+  .scroll-cue{
+    position:absolute;bottom:46px;left:7vw;z-index:4;
+    display:flex;align-items:center;gap:16px;font-size:9px;
+    letter-spacing:.4em;color:rgba(157,191,217,.9);
+  }
+  .scroll-cue i{display:block;width:1px;height:56px;background:linear-gradient(var(--blue),transparent);animation:cue 3s ease-in-out infinite;}
+  @keyframes cue{0%,100%{opacity:.25;transform:scaleY(.6);}50%{opacity:1;transform:scaleY(1);}}
+  section{padding:130px 7vw;position:relative;}
+  .sec-head{margin-bottom:72px;}
+  .sec-num{font-family:"Cormorant Garamond","Times New Roman",serif;font-size:13px;letter-spacing:.4em;color:var(--blue);margin-bottom:22px;}
+  .sec-title{
+    font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",serif;
+    font-size:clamp(26px,3.2vw,38px);font-weight:300;letter-spacing:.06em;
+    line-height:1.4;color:var(--ink);
+  }
+  .sec-title small{display:block;font-family:"Cormorant Garamond",serif;font-size:.42em;letter-spacing:.42em;color:var(--blue);margin-top:16px;font-weight:300;}
+  .sec-rule{width:100%;height:1px;background:linear-gradient(90deg,var(--line),transparent);margin-top:40px;}
+  .fade{opacity:0;transform:translateY(26px);transition:opacity .6s var(--ease),transform .6s var(--ease);}
+  .fade.in{opacity:1;transform:none;}
+  /* 档案 */
+  #profile{background:var(--bg-2);}
+  .profile-card{
+    background:rgba(255,255,255,.62);border:1px solid var(--line);border-radius:3px;
+    padding:64px 56px;display:grid;grid-template-columns:1fr 1fr;gap:0 72px;
+    backdrop-filter:blur(6px);box-shadow:0 12px 40px -24px rgba(157,191,217,.6);
+  }
+  .p-item{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:20px 0;border-bottom:1px solid var(--line);}
+  .p-item:nth-last-child(-n+2){border-bottom:none;}
+  .p-item .k{font-size:11px;letter-spacing:.3em;color:var(--blue);font-family:"Cormorant Garamond",serif;flex-shrink:0;}
+  .p-item .v{font-size:15px;font-weight:300;color:var(--ink);text-align:right;letter-spacing:.04em;}
+  .p-item .v em{display:block;font-style:normal;font-family:"Cormorant Garamond",serif;font-size:11px;letter-spacing:.22em;color:rgba(111,133,153,.7);margin-top:4px;}
+  /* 术式能力 —— 可点击 */
+  #ability{background:var(--bg);}
+  .ability-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;}
+  .ab-card{
+    background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:3px;
+    padding:40px 34px;position:relative;cursor:pointer;
+    transition:transform .5s var(--ease),background .5s var(--ease),border-color .5s var(--ease),box-shadow .5s var(--ease);
+  }
+  .ab-card:hover{transform:translateY(-5px);background:rgba(191,220,236,.24);border-color:rgba(157,191,217,.5);box-shadow:0 18px 40px -22px rgba(157,191,217,.8);}
+  .ab-card .ab-no{font-family:"Cormorant Garamond",serif;font-size:12px;letter-spacing:.34em;color:var(--blue);margin-bottom:44px;}
+  .ab-card h4{font-family:"Noto Serif SC","Source Han Serif SC",serif;font-size:21px;font-weight:400;letter-spacing:.08em;margin-bottom:10px;}
+  .ab-card .ab-jp{font-family:"Yu Mincho",serif;font-size:11px;letter-spacing:.3em;color:rgba(157,191,217,.9);margin-bottom:22px;}
+  .ab-card p{font-size:13px;line-height:2;color:#6F8599;}
+  .ab-card .ab-icon{position:absolute;top:36px;right:34px;width:44px;height:44px;opacity:.4;transition:opacity .5s var(--ease);}
+  .ab-card:hover .ab-icon{opacity:.85;}
+  .ab-icon svg{width:100%;height:100%;stroke:var(--blue);fill:none;stroke-width:1;}
+  /* 可点击提示小角标 */
+  .ab-card .ab-more{
+    margin-top:24px;display:inline-flex;align-items:center;gap:8px;
+    font-size:10px;letter-spacing:.24em;color:var(--blue);
+    opacity:.55;transition:opacity .4s var(--ease);
+  }
+  .ab-card:hover .ab-more{opacity:1;}
+  /* 数据格：可点击 */
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin-top:70px;}
+  .stat-cell{
+    padding:80px 20px;text-align:center;
+    border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+    transition:background .55s var(--ease);
+    position:relative;cursor:pointer;
+  }
+  .stat-cell:nth-child(2n){border-right:none;}
+  .stat-cell:nth-last-child(-n+2){border-bottom:none;}
+  .stat-cell:hover{background:rgba(191,220,236,.16);}
+  .stat-cell b{
+    display:block;font-family:"Cormorant Garamond",serif;
+    font-weight:300;color:var(--blue);line-height:1;margin-bottom:26px;
+    letter-spacing:.04em;transition:color .55s var(--ease);
+  }
+  .stat-cell.big b{font-size:76px;}
+  .stat-cell.text b{font-size:34px;letter-spacing:.14em;}
+  .stat-cell:hover b{color:#7FA8C9;}
+  .stat-cell span{font-size:11px;letter-spacing:.34em;color:#6F8599;}
+  .stat-cell::after{
+    content:"＋";position:absolute;top:20px;right:24px;
+    font-size:14px;color:rgba(157,191,217,.5);
+    transition:.4s var(--ease);
+  }
+  .stat-cell:hover::after{color:var(--blue);transform:rotate(90deg);}
+  /* 六眼 */
+  #eyes{background:var(--bg-2);}
+  .eye-wall{border-top:1px solid var(--line);}
+  .eye-row{
+    display:grid;grid-template-columns:80px 220px 1fr;
+    gap:40px;align-items:baseline;padding:44px 0;
+    border-bottom:1px solid var(--line);
+    transition:padding .5s var(--ease),background .5s var(--ease);
+  }
+  .eye-row:hover{padding-left:20px;background:rgba(191,220,236,.12);}
+  .eye-row .e-no{font-family:"Cormorant Garamond",serif;font-size:14px;letter-spacing:.3em;color:var(--blue);}
+  .eye-row .e-title{font-family:"Noto Serif SC","Source Han Serif SC",serif;font-size:19px;font-weight:400;letter-spacing:.06em;color:var(--ink);line-height:1.5;}
+  .eye-row .e-title small{display:block;font-family:"Cormorant Garamond",serif;font-size:10px;letter-spacing:.3em;color:var(--blue);margin-top:8px;font-weight:300;}
+  .eye-row .e-text{font-size:13.5px;line-height:2.05;color:#6F8599;}
+  /* ============ 无量空处 ============ */
+  #void{
+    padding:0;position:relative;overflow:hidden;
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:
+      radial-gradient(circle at 50% 47%, #F4FAFF 0%, #DFF2FD 22%, #BCE2F9 46%, #94CFF0 70%, #74BEE9 100%);
+  }
+  .void-atmos{position:absolute;inset:0;pointer-events:none;}
+  .void-atmos i{position:absolute;border-radius:50%;background:radial-gradient(circle, rgba(255,255,255,.6), transparent 66%);filter:blur(80px);}
+  .void-atmos i:nth-child(1){width:900px;height:900px;left:50%;top:47%;transform:translate(-50%,-50%);animation:atmosBreathe 15s ease-in-out infinite;}
+  .void-atmos i:nth-child(2){width:440px;height:440px;left:6%;top:14%;animation:drift1 32s ease-in-out infinite;}
+  .void-atmos i:nth-child(3){width:400px;height:400px;right:4%;bottom:10%;animation:drift2 38s ease-in-out infinite;}
+  @keyframes atmosBreathe{0%,100%{opacity:.6;transform:translate(-50%,-50%) scale(1);}50%{opacity:1;transform:translate(-50%,-50%) scale(1.07);}}
+  .void-clouds{
+    position:absolute;inset:0;pointer-events:none;opacity:.4;
+    background-image:
+      radial-gradient(ellipse 62% 40% at 24% 26%, rgba(255,255,255,.95), transparent 62%),
+      radial-gradient(ellipse 52% 33% at 78% 20%, rgba(255,255,255,.8), transparent 60%),
+      radial-gradient(ellipse 72% 44% at 52% 84%, rgba(255,255,255,.7), transparent 64%);
+    animation:cloudDrift 48s ease-in-out infinite;
+  }
+  @keyframes cloudDrift{0%,100%{transform:translate(0,0);}50%{transform:translate(-30px,20px);}}
+  .void-core{
+    position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);
+    width:70vmin;height:70vmin;border-radius:50%;
+    background:radial-gradient(circle,
+      rgba(255,255,255,.98) 0%,rgba(255,255,255,.62) 14%,
+      rgba(230,246,255,.42) 30%,rgba(180,222,248,.2) 52%,transparent 74%);
+    animation:corePulse 11s ease-in-out infinite;
+  }
+  @keyframes corePulse{0%,100%{transform:translate(-50%,-50%) scale(.94);}50%{transform:translate(-50%,-50%) scale(1.06);}}
+  .void-ring{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);border-radius:50%;will-change:transform,opacity;}
+  .void-ring.r1{width:30vmin;height:30vmin;border:1.5px solid rgba(255,255,255,.82);animation:ringSpread 15s ease-out infinite;}
+  .void-ring.r2{width:46vmin;height:46vmin;border:1.5px solid rgba(255,255,255,.68);animation:ringSpread 15s ease-out infinite;animation-delay:-3s;}
+  .void-ring.r3{width:62vmin;height:62vmin;border:1.5px solid rgba(255,255,255,.52);animation:ringSpread 15s ease-out infinite;animation-delay:-6s;}
+  .void-ring.r4{width:80vmin;height:80vmin;border:1px solid rgba(255,255,255,.38);animation:ringSpread 15s ease-out infinite;animation-delay:-9s;}
+  .void-ring.r5{width:98vmin;height:98vmin;border:1px solid rgba(255,255,255,.24);animation:ringSpread 15s ease-out infinite;animation-delay:-12s;}
+  @keyframes ringSpread{
+    0%{transform:translate(-50%,-50%) scale(.5);opacity:0;}
+    16%{opacity:1;}70%{opacity:.45;}
+    100%{transform:translate(-50%,-50%) scale(1.5);opacity:0;}
+  }
+  .void-static{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);border-radius:50%;}
+  .void-static.s1{width:38vmin;height:38vmin;border:1.5px solid rgba(255,255,255,.62);}
+  .void-static.s1::after{content:"";position:absolute;inset:-1.5px;border-radius:50%;border:1.5px solid transparent;border-top-color:rgba(255,255,255,.95);border-right-color:rgba(255,255,255,.45);animation:slowSpin 24s linear infinite;}
+  .void-static.s2{width:56vmin;height:56vmin;border:1px dashed rgba(255,255,255,.5);animation:slowSpin 80s linear infinite reverse;}
+  .void-static.s3{width:72vmin;height:72vmin;border:1px solid rgba(255,255,255,.3);}
+  .void-static.s3::before{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid transparent;border-bottom-color:rgba(255,255,255,.7);animation:slowSpin 36s linear infinite;}
+  @keyframes slowSpin{from{transform:rotate(0);}to{transform:rotate(360deg);}}
+  .void-cross{position:absolute;inset:0;pointer-events:none;}
+  .void-cross i{position:absolute;background:rgba(255,255,255,.42);}
+  .void-cross i.h{height:1px;left:0;right:0;top:47%;}
+  .void-cross i.v{width:1px;top:0;bottom:0;left:50%;}
+  .void-cross i.t1{width:1px;height:8vmin;left:50%;top:calc(47% - 44vmin);background:rgba(255,255,255,.6);}
+  .void-cross i.t2{width:1px;height:8vmin;left:50%;top:calc(47% + 36vmin);background:rgba(255,255,255,.6);}
+  .void-cross i.t3{height:1px;width:8vmin;top:47%;left:calc(50% - 44vmin);background:rgba(255,255,255,.6);}
+  .void-cross i.t4{height:1px;width:8vmin;top:47%;left:calc(50% + 36vmin);background:rgba(255,255,255,.6);}
+  .void-ticks{position:absolute;left:50%;top:47%;width:66vmin;height:66vmin;transform:translate(-50%,-50%);border-radius:50%;animation:slowSpin 140s linear infinite;}
+  .void-ticks i{position:absolute;width:1px;height:6px;background:rgba(255,255,255,.55);left:50%;top:0;transform-origin:50% 33vmin;}
+  .void-ticks i:nth-child(1){transform:translateX(-50%) rotate(0deg);}
+  .void-ticks i:nth-child(2){transform:translateX(-50%) rotate(30deg);}
+  .void-ticks i:nth-child(3){transform:translateX(-50%) rotate(60deg);}
+  .void-ticks i:nth-child(4){transform:translateX(-50%) rotate(90deg);height:10px;}
+  .void-ticks i:nth-child(5){transform:translateX(-50%) rotate(120deg);}
+  .void-ticks i:nth-child(6){transform:translateX(-50%) rotate(150deg);}
+  .void-ticks i:nth-child(7){transform:translateX(-50%) rotate(180deg);height:10px;}
+  .void-ticks i:nth-child(8){transform:translateX(-50%) rotate(210deg);}
+  .void-ticks i:nth-child(9){transform:translateX(-50%) rotate(240deg);}
+  .void-ticks i:nth-child(10){transform:translateX(-50%) rotate(270deg);height:10px;}
+  .void-ticks i:nth-child(11){transform:translateX(-50%) rotate(300deg);}
+  .void-ticks i:nth-child(12){transform:translateX(-50%) rotate(330deg);}
+  .void-dust{position:absolute;inset:0;pointer-events:none;}
+  .void-dust i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(255,255,255,.9);}
+  .void-dust i:nth-child(1){left:22%;top:24%;animation:floatDust 16s ease-in-out infinite;}
+  .void-dust i:nth-child(2){left:38%;top:62%;animation:floatDust 20s ease-in-out infinite -3s;}
+  .void-dust i:nth-child(3){left:64%;top:30%;animation:floatDust 18s ease-in-out infinite -6s;}
+  .void-dust i:nth-child(4){left:76%;top:68%;animation:floatDust 22s ease-in-out infinite -9s;}
+  .void-dust i:nth-child(5){left:52%;top:18%;animation:floatDust 19s ease-in-out infinite -4s;}
+  .void-dust i:nth-child(6){left:18%;top:70%;animation:floatDust 21s ease-in-out infinite -7s;}
+  .void-dust i:nth-child(7){left:86%;top:44%;animation:floatDust 17s ease-in-out infinite -2s;}
+  .void-dust i:nth-child(8){left:44%;top:82%;animation:floatDust 23s ease-in-out infinite -10s;}
+  @keyframes floatDust{0%,100%{transform:translate(0,0);opacity:.3;}50%{transform:translate(18px,-26px);opacity:1;}}
+  .void-content{position:relative;z-index:3;text-align:center;padding:0 6vw;animation:contentFloat 9s ease-in-out infinite;}
+  @keyframes contentFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-9px);}}
+  .void-kicker{font-family:"Cormorant Garamond",serif;font-size:10px;letter-spacing:.72em;color:rgba(38,86,122,.78);margin-bottom:40px;padding-left:.72em;}
+  .void-title{
+    font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",serif;
+    font-size:clamp(48px,9vw,124px);font-weight:400;letter-spacing:.34em;margin-right:-.34em;
+    color:#0F3A57;line-height:1.1;
+    text-shadow:0 1px 2px rgba(255,255,255,.95), 0 3px 40px rgba(255,255,255,.9), 0 0 90px rgba(255,255,255,.7);
+  }
+  .void-divider{width:1px;height:64px;background:linear-gradient(rgba(38,86,122,.6),transparent);margin:44px auto;}
+  .void-sub{font-family:"Cormorant Garamond",serif;font-size:12px;letter-spacing:.5em;color:rgba(38,86,122,.85);padding-left:.5em;margin-bottom:32px;}
+  .void-desc{font-family:"Noto Serif SC","Source Han Serif SC",serif;font-size:clamp(13px,1.5vw,16px);font-weight:400;letter-spacing:.22em;color:rgba(30,68,94,.72);line-height:2.2;}
+  /* 点击提示按钮 */
+  .void-enter{
+    margin-top:48px;
+    display:inline-flex;align-items:center;gap:14px;
+    background:rgba(255,255,255,.42);
+    border:1px solid rgba(255,255,255,.9);
+    border-radius:999px;
+    padding:14px 34px;
+    font-family:"Noto Sans SC",sans-serif;
+    font-size:11px;letter-spacing:.32em;font-weight:400;
+    color:#0F3A57;cursor:pointer;
+    backdrop-filter:blur(10px);
+    transition:background .45s var(--ease),transform .45s var(--ease),box-shadow .45s var(--ease);
+    box-shadow:0 8px 28px -12px rgba(38,86,122,.35);
+  }
+  .void-enter:hover{
+    background:rgba(255,255,255,.72);
+    transform:translateY(-2px);
+    box-shadow:0 14px 38px -12px rgba(38,86,122,.5);
+  }
+  .void-enter i{font-style:normal;font-size:12px;letter-spacing:0;opacity:.7;}
+  .void-corner{position:absolute;z-index:3;font-family:"Cormorant Garamond",serif;font-size:9px;letter-spacing:.4em;color:rgba(38,86,122,.6);}
+  .void-corner.tl{top:48px;left:7vw;}
+  .void-corner.tr{top:48px;right:7vw;}
+  .void-corner.bl{bottom:48px;left:7vw;}
+  .void-corner.br{bottom:48px;right:7vw;}
+  /* 语录 */
+  #quotes{background:var(--bg);}
+  .quote-list{display:grid;gap:0;}
+  .qt{padding:60px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:64px 1fr;gap:32px;align-items:start;transition:padding .5s var(--ease);}
+  .qt:last-child{border-bottom:1px solid var(--line);}
+  .qt:hover{padding-left:20px;}
+  .qt .qt-mark{font-family:"Cormorant Garamond",serif;font-size:56px;line-height:.7;color:rgba(157,191,217,.55);font-weight:300;}
+  .qt .qt-text{font-family:"Noto Serif SC","Source Han Serif SC",serif;font-size:clamp(17px,2.1vw,24px);font-weight:300;line-height:1.9;letter-spacing:.08em;color:var(--ink);}
+  .qt .qt-from{margin-top:22px;font-family:"Cormorant Garamond",serif;font-size:11px;letter-spacing:.34em;color:var(--blue);}
+  /* 战斗记录 */
+  #battle{background:var(--bg-2);}
+  .battle-list{border-top:1px solid var(--line);}
+  .battle-row{
+    display:grid;grid-template-columns:60px 1.3fr 1fr auto;gap:28px;
+    align-items:baseline;padding:26px 0;border-bottom:1px solid var(--line);
+    transition:padding .5s var(--ease),background .5s var(--ease);cursor:pointer;
+  }
+  .battle-row:hover{padding-left:16px;background:rgba(191,220,236,.12);}
+  .battle-row .b-no{font-family:"Cormorant Garamond",serif;font-size:13px;letter-spacing:.2em;color:var(--blue);}
+  .battle-row .b-vs{font-size:15px;font-weight:400;letter-spacing:.04em;}
+  .battle-row .b-vs small{display:block;font-family:"Cormorant Garamond",serif;font-size:11px;letter-spacing:.24em;color:rgba(111,133,153,.7);margin-top:5px;font-weight:300;}
+  .battle-row .b-result{font-size:12px;color:#6F8599;letter-spacing:.05em;}
+  .battle-row .b-tag{font-size:10px;letter-spacing:.2em;color:var(--blue);border:1px solid var(--line);border-radius:999px;padding:4px 14px;white-space:nowrap;}
+  /* 时间线 */
+  #timeline{background:var(--bg);}
+  .tl-wrap{position:relative;max-width:960px;margin:0 auto;padding:20px 0;}
+  .tl-wrap::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,var(--line) 12%,var(--line) 88%,transparent);}
+  .tl-item{position:relative;width:50%;padding:40px 64px 40px 0;text-align:right;}
+  .tl-item:nth-child(even){margin-left:50%;padding:40px 0 40px 64px;text-align:left;}
+  .tl-item::before{content:"";position:absolute;top:52px;right:-5px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:1px solid var(--blue);transition:.5s var(--ease);}
+  .tl-item:nth-child(even)::before{right:auto;left:-5px;}
+  .tl-item:hover::before{background:var(--blue);box-shadow:0 0 0 6px rgba(191,220,236,.45);}
+  .tl-item .tl-idx{font-family:"Cormorant Garamond",serif;font-size:11px;letter-spacing:.34em;color:var(--blue);margin-bottom:14px;}
+  .tl-item h4{font-family:"Noto Serif SC","Source Han Serif SC",serif;font-size:20px;font-weight:400;letter-spacing:.06em;margin-bottom:14px;}
+  .tl-item p{font-size:13.5px;line-height:2.05;color:#6F8599;}
+  .tl-item .tl-tag{display:inline-block;margin-top:18px;font-size:10px;letter-spacing:.24em;color:var(--blue);border:1px solid var(--line);border-radius:999px;padding:5px 15px;}
+  /* 咒具 */
+  #tools{background:var(--bg-2);}
+  .tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;}
+  .tool-card{
+    background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:3px;
+    padding:40px 36px;transition:.5s var(--ease);cursor:pointer;
+  }
+  .tool-card:hover{transform:translateY(-4px);border-color:rgba(157,191,217,.45);box-shadow:0 18px 40px -24px rgba(157,191,217,.7);}
+  .tool-card .t-no{font-family:"Cormorant Garamond",serif;font-size:11px;letter-spacing:.34em;color:var(--blue);margin-bottom:24px;}
+  .tool-card h4{font-family:"Noto Serif SC","Source Han Serif SC",serif;font-size:18px;font-weight:400;letter-spacing:.06em;margin-bottom:8px;}
+  .tool-card .t-jp{font-family:"Yu Mincho",serif;font-size:11px;letter-spacing:.28em;color:rgba(157,191,217,.9);margin-bottom:18px;}
+  .tool-card p{font-size:13px;line-height:2;color:#6F8599;}
+  .tool-card .t-spec{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);display:grid;gap:10px;}
+  .tool-card .t-spec div{display:flex;justify-content:space-between;font-size:11.5px;letter-spacing:.06em;}
+  .tool-card .t-spec div span{color:rgba(111,133,153,.7);}
+  .tool-card .t-spec div b{font-weight:400;color:var(--ink);}
+  /* 图集 */
+  #gallery{background:var(--bg);}
+  .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;}
+  .g-item{position:relative;aspect-ratio:3/4;overflow:hidden;border:1px solid var(--line);border-radius:2px;cursor:pointer;background:var(--bg);}
+  .g-item img{width:100%;height:100%;object-fit:cover;filter:saturate(.42) brightness(1.06) contrast(.96) hue-rotate(-6deg);transition:transform .8s var(--ease),filter .8s var(--ease);}
+  .g-item:hover img{transform:scale(1.04);filter:saturate(.52) brightness(1.02) contrast(.98) hue-rotate(-6deg);}
+  .g-item::after{content:"";position:absolute;inset:0;background:rgba(191,220,236,0);transition:background .5s var(--ease);}
+  .g-item:hover::after{background:rgba(191,220,236,.28);}
+  .g-item .g-name{position:absolute;left:18px;bottom:16px;z-index:2;font-family:"Cormorant Garamond",serif;font-size:10px;letter-spacing:.3em;color:var(--ink);opacity:0;transform:translateY(6px);transition:opacity .5s var(--ease),transform .5s var(--ease);}
+  .g-item:hover .g-name{opacity:1;transform:none;}
+  .g-item.empty{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,rgba(157,191,217,.07) 0 3px,transparent 3px 15px);}
+  .g-item.empty::before{content:"◇";font-size:18px;color:rgba(157,191,217,.5);}
+  /* 关系 —— 可点击 */
+  #relations{background:var(--bg-2);}
+  .rel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden;}
+  .rel-item{background:rgba(255,255,255,.6);padding:44px 38px;transition:background .5s var(--ease);cursor:pointer;position:relative;}
+  .rel-item:hover{background:rgba(191,220,236,.2);}
+  .rel-item .r-no{font-family:"Cormorant Garamond",serif;font-size:11px;letter-spacing:.34em;color:var(--blue);margin-bottom:26px;}
+  .rel-item h4{font-family:"Noto Serif SC","Source Han Serif SC",serif;font-size:17px;font-weight:400;letter-spacing:.06em;margin-bottom:14px;}
+  .rel-item p{font-size:13px;line-height:2;color:#6F8599;}
+  .rel-item .r-more{
+    position:absolute;right:26px;bottom:22px;
+    font-family:"Cormorant Garamond",serif;
+    font-size:11px;letter-spacing:.24em;color:var(--blue);
+    opacity:.4;transition:.4s var(--ease);
+  }
+  .rel-item:hover .r-more{opacity:1;}
+  /* 登场章节 */
+  #chapters{background:var(--bg);}
+  .ch-table{border-top:1px solid var(--line);}
+  .ch-row{
+    display:grid;grid-template-columns:110px 1.6fr 1fr auto;gap:28px;align-items:baseline;
+    padding:24px 0;border-bottom:1px solid var(--line);transition:padding .5s var(--ease),background .5s var(--ease);
+  }
+  .ch-row:hover{padding-left:16px;background:rgba(191,220,236,.12);}
+  .ch-row .c-year{font-family:"Cormorant Garamond",serif;font-size:13px;letter-spacing:.2em;color:var(--blue);}
+  .ch-row .c-name{font-size:15px;font-weight:400;letter-spacing:.04em;}
+  .ch-row .c-name small{display:block;font-family:"Cormorant Garamond",serif;font-size:11px;letter-spacing:.22em;color:rgba(111,133,153,.7);margin-top:5px;font-weight:300;}
+  .ch-row .c-desc{font-size:12.5px;color:#6F8599;}
+  .ch-row .c-tag{font-size:10px;letter-spacing:.2em;color:var(--blue);border:1px solid var(--line);border-radius:999px;padding:4px 14px;white-space:nowrap;}
+  /* FAQ */
+  #faq{background:var(--bg-2);}
+  .faq-list{border-top:1px solid var(--line);}
+  .faq-item{border-bottom:1px solid var(--line);background:rgba(255,255,255,.45);transition:background .5s var(--ease);}
+  .faq-item:hover{background:rgba(191,220,236,.14);}
+  .faq-q{
+    width:100%;text-align:left;background:none;border:none;font-family:inherit;
+    color:var(--ink);font-size:15px;font-weight:400;letter-spacing:.04em;
+    padding:26px 36px;cursor:pointer;
+    display:flex;justify-content:space-between;align-items:center;gap:20px;
+  }
+  .faq-q .f-icon{color:var(--blue);font-size:16px;transition:transform .45s var(--ease);flex-shrink:0;font-weight:300;}
+  .faq-item.open .f-icon{transform:rotate(45deg);}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height .5s var(--ease);}
+  .faq-a p{padding:0 36px 28px;font-size:13.5px;line-height:2.05;color:#6F8599;max-width:820px;}
+  /* 页脚 */
+  footer{background:var(--bg);padding:110px 7vw 80px;text-align:center;border-top:1px solid var(--line);position:relative;overflow:hidden;}
+  /* 页脚插画背景：原图 62.8% 是纯白底，用 multiply 混合后白底自动“消失”，
+     只留下黑色墨线，这样既能看到插画，又不会把浅色底盖成灰板 */
+  footer::before{
+    content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:url("gojo-bg.jpg") center 62% / cover no-repeat;
+    opacity:.90;mix-blend-mode:multiply;
+  }
+  /* 中区蒙版：把文字所在位置提回接近原底色，保证正文对比度 */
+  footer::after{
+    content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(66% 74% at 50% 56%,
+      rgba(243,248,252,.95) 0%, rgba(243,248,252,.85) 46%, rgba(243,248,252,.46) 100%);
+  }
+  footer>*{position:relative;z-index:1;}
+  /* 暗色模式：multiply 乘在深底上等于无变化，要反转成“白线”再用 screen 提亮 */
+  body.dark footer::before{
+    opacity:.30;mix-blend-mode:screen;filter:invert(1);
+  }
+  body.dark footer::after{
+    background:radial-gradient(66% 74% at 50% 56%,
+      rgba(27,34,43,.94) 0%, rgba(27,34,43,.80) 46%, rgba(27,34,43,.34) 100%);
+  }
+  footer .f-quote{font-family:"Noto Serif SC","Source Han Serif SC",serif;font-size:clamp(17px,2vw,22px);font-weight:300;letter-spacing:.16em;color:var(--ink);margin-bottom:52px;}
+  footer .f-line{width:48px;height:1px;background:var(--blue);margin:0 auto 32px;}
+  footer .f-brand{font-family:"Cormorant Garamond",serif;font-size:12px;letter-spacing:.6em;color:var(--blue);font-weight:400;}
+  footer .f-links{margin-top:36px;display:flex;justify-content:center;gap:32px;flex-wrap:wrap;font-size:11px;letter-spacing:.24em;}
+  footer .f-links a{color:#6F8599;text-decoration:none;transition:color .45s var(--ease);}
+  footer .f-links a:hover{color:var(--blue);}
+  .top-btn{
+    position:fixed;right:26px;bottom:26px;z-index:50;
+    width:42px;height:42px;background:rgba(255,255,255,.85);
+    border:1px solid var(--line);border-radius:50%;
+    color:var(--blue);font-size:13px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;visibility:hidden;transform:translateY(10px);
+    transition:.5s var(--ease);backdrop-filter:blur(10px);
+  }
+  .top-btn.show{opacity:1;visibility:visible;transform:none;}
+  .top-btn:hover{border-color:var(--blue);background:rgba(191,220,236,.4);}
+  /* ============ 通用弹窗 ============ */
+  .modal-mask{
+    position:fixed;inset:0;z-index:120;
+    background:rgba(30,50,70,.28);
+    backdrop-filter:blur(10px) saturate(1.1);
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;visibility:hidden;
+    transition:opacity .45s var(--ease),visibility .45s;
+    padding:5vw;
+  }
+  .modal-mask.open{opacity:1;visibility:visible;}
+  .modal{
+    position:relative;
+    width:100%;max-width:680px;
+    max-height:88vh;overflow-y:auto;
+    background:rgba(255,255,255,.94);
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(157,191,217,.35);
+    border-radius:4px;
+    box-shadow:0 30px 80px -30px rgba(51,72,94,.5);
+    transform:translateY(24px) scale(.97);
+    opacity:0;
+    transition:transform .5s var(--ease),opacity .5s var(--ease);
+    padding:56px 56px 48px;
+  }
+  .modal-mask.open .modal{transform:none;opacity:1;}
+  /* 弹窗顶部细蓝线 */
+  .modal::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:2px;
+    background:linear-gradient(90deg,var(--blue),rgba(157,191,217,.15));
+  }
+  .modal-close{
+    position:absolute;top:22px;right:22px;
+    width:32px;height:32px;border-radius:50%;
+    background:none;border:1px solid var(--line);
+    color:#6F8599;font-size:14px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:.4s var(--ease);
+  }
+  .modal-close:hover{border-color:var(--blue);color:var(--ink);background:rgba(191,220,236,.3);}
+  .modal-no{
+    font-family:"Cormorant Garamond",serif;
+    font-size:11px;letter-spacing:.4em;
+    color:var(--blue);margin-bottom:20px;
+  }
+  .modal-title{
+    font-family:"Noto Serif SC","Source Han Serif SC",serif;
+    font-size:clamp(24px,3vw,32px);
+    font-weight:400;letter-spacing:.06em;
+    line-height:1.4;color:var(--ink);
+    margin-bottom:10px;
+  }
+  .modal-jp{
+    font-family:"Yu Mincho",serif;
+    font-size:12px;letter-spacing:.3em;
+    color:rgba(157,191,217,.95);
+    margin-bottom:32px;
+  }
+  .modal-rule{
+    width:100%;height:1px;
+    background:linear-gradient(90deg,rgba(157,191,217,.35),transparent);
+    margin:0 0 32px;
+  }
+  .modal-body{font-size:14px;line-height:2.1;color:#4A6272;}
+  .modal-body p + p{margin-top:16px;}
+  .modal-body strong{font-weight:500;color:var(--ink);}
+  /* 弹窗内的规格表 */
+  .modal-spec{
+    margin-top:32px;padding-top:26px;
+    border-top:1px solid var(--line);
+    display:grid;gap:14px;
+  }
+  .modal-spec div{
+    display:flex;justify-content:space-between;
+    font-size:12.5px;letter-spacing:.04em;
+    padding-bottom:12px;
+    border-bottom:1px dashed rgba(214,230,240,.9);
+  }
+  .modal-spec div:last-child{border-bottom:none;padding-bottom:0;}
+  .modal-spec div span{color:#8FA6B8;}
+  .modal-spec div b{font-weight:400;color:var(--ink);}
+  /* 弹窗内的小标签 */
+  .modal-tags{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap;}
+  .modal-tags span{
+    font-size:10px;letter-spacing:.2em;
+    color:var(--blue);
+    border:1px solid rgba(157,191,217,.4);
+    border-radius:999px;padding:5px 16px;
+  }
+  /* 弹窗内的小图形区域 */
+  .modal-visual{
+    margin-top:32px;padding:40px;
+    background:linear-gradient(180deg,var(--bg),var(--bg-2));
+    border:1px solid var(--line);
+    border-radius:2px;
+    display:flex;align-items:center;justify-content:center;
+    min-height:180px;position:relative;overflow:hidden;
+  }
+  /* 苍：向内收 */
+  .mv-rings{position:relative;width:120px;height:120px;}
+  .mv-rings i{
+    position:absolute;inset:0;border:1px solid rgba(157,191,217,.4);
+    border-radius:50%;
+    animation:mvIn 4s var(--ease) infinite;
+  }
+  .mv-rings i:nth-child(2){inset:14px;animation-delay:1s;}
+  .mv-rings i:nth-child(3){inset:28px;animation-delay:2s;}
+  .mv-rings i:nth-child(4){inset:44px;animation-delay:3s;background:rgba(157,191,217,.2);border:none;}
+  @keyframes mvIn{0%{transform:scale(1.6);opacity:0;}50%{opacity:1;}100%{transform:scale(.5);opacity:0;}}
+  /* 赫：向外扩 */
+  .mv-out{position:relative;width:120px;height:120px;display:grid;place-items:center;}
+  .mv-out i{
+    position:absolute;width:38px;height:38px;
+    border:1px solid rgba(138,90,90,.4);border-radius:50%;
+    animation:mvOut 4s var(--ease) infinite;
+  }
+  .mv-out i:nth-child(2){animation-delay:1.3s;}
+  .mv-out i:nth-child(3){animation-delay:2.6s;}
+  .mv-out i:nth-child(4){width:14px;height:14px;background:rgba(138,90,90,.4);border:none;animation:none;}
+  @keyframes mvOut{0%{transform:scale(.5);opacity:1;}100%{transform:scale(3);opacity:0;}}
+  /* 茈：碰撞 */
+  .mv-purple{position:relative;width:140px;height:80px;display:grid;place-items:center;}
+  .mv-purple::before,.mv-purple::after{
+    content:"";position:absolute;width:56px;height:56px;border-radius:50%;
+    top:50%;transform:translateY(-50%);
+  }
+  .mv-purple::before{left:4px;background:radial-gradient(circle,rgba(157,191,217,.55),transparent 70%);animation:mvLeft 3.4s ease-in-out infinite;}
+  .mv-purple::after{right:4px;background:radial-gradient(circle,rgba(138,90,90,.45),transparent 70%);animation:mvRight 3.4s ease-in-out infinite;}
+  .mv-purple .core{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 20px 6px rgba(157,191,217,.7);animation:mvCore 3.4s ease-in-out infinite;}
+  @keyframes mvLeft{0%,100%{transform:translate(0,-50%);}50%{transform:translate(22px,-50%);}}
+  @keyframes mvRight{0%,100%{transform:translate(0,-50%);}50%{transform:translate(-22px,-50%);}}
+  @keyframes mvCore{0%,100%{opacity:.3;transform:scale(.7);}50%{opacity:1;transform:scale(1.3);}}
+  /* 六眼：眼睛图形 */
+  .mv-eye{width:140px;height:70px;position:relative;}
+  .mv-eye svg{width:100%;height:100%;}
+  .mv-eye path{stroke:var(--blue);fill:none;stroke-width:1;stroke-dasharray:200;animation:eyeDraw 3s ease-in-out infinite;}
+  .mv-eye circle{fill:var(--blue);animation:eyeBlink 3s ease-in-out infinite;}
+  @keyframes eyeDraw{0%{stroke-dashoffset:200;opacity:.2;}50%{stroke-dashoffset:0;opacity:1;}100%{stroke-dashoffset:0;opacity:.4;}}
+  @keyframes eyeBlink{0%,100%{opacity:.5;}50%{opacity:1;}}
+  /* 无量空处：小领域 */
+  .mv-domain{position:relative;width:140px;height:140px;display:grid;place-items:center;}
+  .mv-domain i{
+    position:absolute;border-radius:50%;border:1px solid rgba(157,191,217,.35);
+    animation:mvDomain 8s linear infinite;
+  }
+  .mv-domain i:nth-child(1){width:40px;height:40px;animation-delay:0s;}
+  .mv-domain i:nth-child(2){width:80px;height:80px;animation-delay:2s;}
+  .mv-domain i:nth-child(3){width:120px;height:120px;animation-delay:4s;}
+  .mv-domain i:nth-child(4){width:160px;height:160px;animation-delay:6s;}
+  @keyframes mvDomain{0%{transform:scale(.4);opacity:0;}30%{opacity:1;}100%{transform:scale(1.3);opacity:0;}}
+  /* 数据格对应弹窗的视觉 */
+  .mv-limitless{position:relative;width:160px;height:70px;display:flex;align-items:center;justify-content:center;gap:0;}
+  .mv-limitless .left,.mv-limitless .right{
+    font-family:"Cormorant Garamond",serif;
+    font-size:54px;color:var(--blue);font-weight:300;
+    line-height:1;
+  }
+  .mv-limitless .track{
+    position:relative;flex:1;height:1px;background:rgba(157,191,217,.5);
+    margin:0 6px;
+  }
+  .mv-limitless .track .dot{
+    position:absolute;width:6px;height:6px;border-radius:50%;background:var(--blue);
+    top:-3px;left:0;animation:trav 3s ease-in-out infinite;
+  }
+  @keyframes trav{0%{left:0;opacity:1;}48%{left:calc(100% - 6px);opacity:1;}50%{opacity:0;}52%{opacity:0;}100%{left:0;opacity:1;}}
+  /* 人物关系弹窗内的头像占位 */
+  .mv-avatar{
+    width:100px;height:100px;border-radius:50%;
+    background:linear-gradient(135deg,var(--blue-1,#D8E6F1),var(--bg-2));
+    border:1px solid rgba(157,191,217,.5);
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Noto Serif SC",serif;
+    font-size:34px;color:var(--blue);font-weight:300;
+    letter-spacing:.08em;
+  }
+  /* ============ 沉浸式领域（全屏） ============ */
+  .immersive{
+    position:fixed;inset:0;z-index:150;
+    background:#03070D;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;visibility:hidden;
+    transition:opacity .7s var(--ease),visibility .7s;
+    overflow:hidden;
+  }
+  .immersive.open{opacity:1;visibility:visible;}
+  .im-bg{position:absolute;inset:0;overflow:hidden;}
+  .im-bg::before{
+    content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(120,200,245,.16) 0%, transparent 40%),
+      radial-gradient(circle at 20% 20%, rgba(120,200,245,.08), transparent 35%),
+      radial-gradient(circle at 80% 80%, rgba(120,200,245,.08), transparent 35%);
+    animation:imGlow 8s ease-in-out infinite;
+  }
+  @keyframes imGlow{0%,100%{opacity:.8;}50%{opacity:1;}}
+  /* 信息流字符（模拟无限信息灌入） */
+  .im-streams{
+    position:absolute;inset:0;overflow:hidden;
+    pointer-events:none;
+  }
+  .im-streams span{
+    position:absolute;white-space:nowrap;
+    font-family:"Courier New",monospace;
+    font-size:11px;letter-spacing:.3em;
+    color:rgba(120,200,245,.22);
+    animation:imFly linear infinite;
+  }
+  @keyframes imFly{
+    from{transform:translateX(-100%);}
+    to{transform:translateX(100vw);}
+  }
+  /* 中心无限环 */
+  .im-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);}
+  .im-ring{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    border-radius:50%;border:1px solid rgba(120,200,245,.25);
+    animation:imRing 5s ease-out infinite;
+  }
+  .im-ring:nth-child(1){width:180px;height:180px;animation-delay:0s;}
+  .im-ring:nth-child(2){width:340px;height:340px;animation-delay:.7s;}
+  .im-ring:nth-child(3){width:540px;height:540px;animation-delay:1.4s;}
+  .im-ring:nth-child(4){width:780px;height:780px;animation-delay:2.1s;}
+  .im-ring:nth-child(5){width:1060px;height:1060px;animation-delay:2.8s;}
+  @keyframes imRing{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.3);}
+    30%{opacity:.9;}
+    100%{opacity:0;transform:translate(-50%,-50%) scale(1.4);}
+  }
+  /* 十字光 */
+  .im-cross{position:absolute;left:50%;top:50%;width:100vw;height:1px;background:linear-gradient(90deg,transparent,rgba(120,200,245,.4),transparent);transform:translate(-50%,-50%);}
+  .im-cross-v{position:absolute;left:50%;top:50%;width:1px;height:100vh;background:linear-gradient(180deg,transparent,rgba(120,200,245,.4),transparent);transform:translate(-50%,-50%);}
+  .im-content{
+    position:relative;z-index:5;text-align:center;padding:0 6vw;
+    opacity:0;transform:scale(.94);
+    transition:opacity 1.4s var(--ease) .6s,transform 1.4s var(--ease) .6s;
+  }
+  .immersive.open .im-content{opacity:1;transform:none;}
+  .im-label{
+    font-family:"Cormorant Garamond",serif;
+    font-size:11px;letter-spacing:.7em;
+    color:rgba(120,200,245,.75);
+    margin-bottom:38px;padding-left:.7em;
+  }
+  .im-title{
+    font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",serif;
+    font-size:clamp(48px,10vw,140px);
+    font-weight:300;letter-spacing:.32em;margin-right:-.32em;
+    color:#E8F6FF;
+    line-height:1.1;
+    text-shadow:0 0 30px rgba(120,200,245,.7),0 0 80px rgba(120,200,245,.4);
+    animation:imTitle 6s ease-in-out infinite;
+  }
+  @keyframes imTitle{
+    0%,100%{opacity:.85;letter-spacing:.32em;}
+    50%{opacity:1;letter-spacing:.36em;}
+  }
+  .im-rule{
+    width:0;height:1px;background:rgba(120,200,245,.6);
+    margin:44px auto 0;
+    transition:width 1.6s var(--ease) 1.4s;
+  }
+  .immersive.open .im-rule{width:220px;}
+  .im-sub{
+    margin-top:32px;
+    font-family:"Cormorant Garamond",serif;
+    font-size:12px;letter-spacing:.62em;
+    color:rgba(120,200,245,.8);
+    opacity:0;
+    transition:opacity 1.2s var(--ease) 1.8s;
+  }
+  .immersive.open .im-sub{opacity:1;}
+  .im-desc{
+    margin-top:36px;
+    font-family:"Noto Serif SC",serif;
+    font-size:clamp(13px,1.4vw,15px);
+    font-weight:300;
+    letter-spacing:.24em;
+    color:rgba(232,246,255,.5);
+    line-height:2.2;
+    opacity:0;
+    transition:opacity 1.2s var(--ease) 2.2s;
+  }
+  .immersive.open .im-desc{opacity:1;}
+  .im-exit{
+    position:absolute;top:40px;right:6vw;z-index:6;
+    display:inline-flex;align-items:center;gap:10px;
+    background:none;
+    border:1px solid rgba(120,200,245,.4);
+    color:rgba(232,246,255,.8);
+    font-family:"Cormorant Garamond",serif;
+    font-size:10px;letter-spacing:.32em;
+    padding:12px 24px;border-radius:999px;
+    cursor:pointer;
+    transition:.45s var(--ease);
+    opacity:0;
+  }
+  .immersive.open .im-exit{opacity:1;}
+  .im-exit:hover{
+    border-color:rgba(120,200,245,.9);
+    background:rgba(120,200,245,.12);
+    color:#E8F6FF;
+  }
+  .im-exit i{font-style:normal;font-size:12px;opacity:.7;}
+  .im-corner{
+    position:absolute;z-index:6;
+    font-family:"Cormorant Garamond",serif;
+    font-size:9px;letter-spacing:.4em;
+    color:rgba(120,200,245,.4);
+  }
+  .im-corner.tl{top:40px;left:6vw;}
+  .im-corner.bl{bottom:40px;left:6vw;}
+  .im-corner.br{bottom:40px;right:6vw;}
+  /* 灯箱 */
+  .lbx{
+    position:fixed;inset:0;z-index:100;
+    background:rgba(243,248,252,.97);backdrop-filter:blur(14px);
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;visibility:hidden;transition:opacity .5s var(--ease),visibility .5s;
+    padding:5vw;
+  }
+  .lbx.open{opacity:1;visibility:visible;}
+  .lbx-stage{position:relative;max-width:min(880px,92vw);max-height:88vh;display:flex;flex-direction:column;align-items:center;}
+  .lbx img{max-width:100%;max-height:78vh;object-fit:contain;border:1px solid var(--line);filter:saturate(.5) brightness(1.04);}
+  .lbx-miss{display:none;padding:60px 44px;border:1px dashed var(--line);color:#6F8599;font-size:12px;letter-spacing:.12em;text-align:center;line-height:2.2;}
+  .lbx-cap{margin-top:22px;font-family:"Cormorant Garamond",serif;font-size:11px;letter-spacing:.34em;color:var(--blue);text-align:center;}
+  .lbx-nav{
+    position:absolute;top:50%;transform:translateY(-50%);
+    width:46px;height:46px;border-radius:50%;
+    background:rgba(255,255,255,.7);border:1px solid var(--line);
+    color:var(--ink);font-size:15px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:.45s var(--ease);
+  }
+  .lbx-nav:hover{border-color:var(--blue);background:rgba(191,220,236,.4);}
+  .lbx-prev{left:-66px;}
+  .lbx-next{right:-66px;}
+  .lbx-close{
+    position:absolute;top:-48px;right:0;width:34px;height:34px;border-radius:50%;
+    background:none;border:1px solid var(--line);color:var(--ink);font-size:15px;
+    cursor:pointer;transition:.45s var(--ease);
+  }
+  .lbx-close:hover{border-color:var(--blue);}
+  @media (max-width:1000px){
+    nav ul{display:none;}
+    section{padding:96px 7vw;}
+    #void{min-height:88vh;}
+    .hero{min-height:auto;padding:100px 7vw 80px;}
+    .hero-figure{position:relative;right:auto;top:auto;transform:none;width:100%;max-width:400px;margin:52px auto 0;}
+    .hero-figure img{-webkit-mask-image:none;mask-image:none;}
+    .hero-content{padding:0;}
+    .profile-card{grid-template-columns:1fr;padding:44px 32px;gap:0;}
+    .p-item:nth-last-child(-n+2){border-bottom:1px solid var(--line);}
+    .p-item:last-child{border-bottom:none;}
+    .stat-cell{padding:56px 16px;}
+    .stat-cell.big b{font-size:60px;}
+    .stat-cell.text b{font-size:26px;letter-spacing:.1em;}
+    .eye-row{grid-template-columns:50px 1fr;gap:8px 24px;padding:32px 0;}
+    .eye-row .e-text{grid-column:2;}
+    .tl-wrap::before{left:7px;}
+    .tl-item,.tl-item:nth-child(even){width:100%;margin-left:0;padding:34px 0 34px 40px;text-align:left;}
+    .tl-item::before,.tl-item:nth-child(even)::before{left:2px;right:auto;}
+    .qt{grid-template-columns:44px 1fr;gap:20px;padding:48px 0;}
+    .qt .qt-mark{font-size:40px;}
+    .battle-row{grid-template-columns:44px 1fr;gap:10px;}
+    .battle-row .b-result,.battle-row .b-tag{grid-column:2;justify-self:start;}
+    .ch-row{grid-template-columns:80px 1fr;gap:12px;}
+    .ch-row .c-desc,.ch-row .c-tag{grid-column:2;justify-self:start;}
+    .faq-q{padding:24px;}
+    .faq-a p{padding:0 24px 26px;}
+    .lbx-prev{left:6px;top:auto;bottom:-56px;transform:none;}
+    .lbx-next{right:6px;top:auto;bottom:-56px;transform:none;}
+    .edge-deco,.corner-eye{display:none;}
+    .void-corner{display:none;}
+    .modal{padding:44px 32px 38px;}
+    .modal-close{top:16px;right:16px;}
+  }
+  @media (max-width:600px){
+    nav{padding:18px 7vw;}
+    .hero-title{font-size:72px;}
+    .hero-title .en{font-size:10px;letter-spacing:.42em;margin-top:26px;}
+    .hero-line{font-size:13px;letter-spacing:.2em;}
+    .gal{grid-template-columns:repeat(2,1fr);gap:8px;}
+    .rel-item{padding:34px 26px;}
+    .ability-grid,.tool-grid{grid-template-columns:1fr;}
+    footer .f-links{gap:20px;}
+    .void-title{letter-spacing:.2em;margin-right:-.2em;}
+    .stat-cell{padding:44px 12px;}
+    .stat-cell.big b{font-size:46px;}
+    .stat-cell.text b{font-size:20px;letter-spacing:.08em;}
+    .stat-cell span{font-size:10px;letter-spacing:.2em;}
+    .modal{padding:36px 24px 32px;}
+    .modal-visual{padding:26px;min-height:150px;}
+    .im-exit{top:22px;right:20px;padding:9px 18px;font-size:9px;}
+    .im-corner{display:none;}
+  }
+
+    /* ===== 六眼睁开：整页从朦胧到清晰 ===== */
+    .eye-open{
+      position:fixed; inset:0; z-index:9999;
+      background:radial-gradient(circle at 50% 50%,
+        rgba(225,240,252,.96) 0%,
+        rgba(214,233,248,.99) 60%,
+        rgba(206,228,246,1) 100%);
+      pointer-events:none;
+      animation:eyeOpen 1.5s cubic-bezier(.4,0,.2,1) forwards;
+    }
+    @keyframes eyeOpen{
+      0%   { opacity:1; backdrop-filter:blur(18px); }
+      55%  { opacity:.55; backdrop-filter:blur(8px); }
+      100% { opacity:0; backdrop-filter:blur(0); visibility:hidden; }
+    }
+    main, footer{
+      animation:pageClear 1.5s cubic-bezier(.4,0,.2,1) forwards;
+    }
+    @keyframes pageClear{
+      0%   { opacity:.2; filter:blur(6px); transform:scale(1.01); }
+      100% { opacity:1;  filter:blur(0);  transform:scale(1); }
+    }
+
+    /* ===== 暗色模式（灰蓝调，保持蓝色体系） ===== */
+  .theme-toggle{
+    position:fixed; left:28px; bottom:28px; z-index:900;
+    display:flex; align-items:center; gap:10px;
+    padding:12px 18px;
+    border:1px solid rgba(90,150,200,.35);
+    border-radius:100px;
+    background:rgba(255,255,255,.72);
+    backdrop-filter:blur(8px);
+    font-size:12px; letter-spacing:.2em;
+    color:#5a8fc0; cursor:pointer;
+    transition:.35s ease;
+  }
+  .theme-toggle:hover{
+    border-color:#5a8fc0;
+    transform:translateY(-2px);
+  }
+  .tt-dot{
+    width:7px; height:7px; border-radius:50%;
+    background:#5a8fc0;
+    box-shadow:0 0 8px rgba(90,143,192,.8);
+  }
+
+  /* 暗调变量：不全黑，是深灰蓝 */
+  body.dark{
+    --bg:#1b222b;
+    --bg-2:#222a35;
+    --text:#d8e2ec;
+    --muted:#8b9aab;
+    --line:rgba(140,180,215,.18);
+    --blue:#7fa8cc;
+    background:var(--bg);
+    color:var(--text);
+  }
+  body.dark .theme-toggle{
+    background:rgba(40,52,66,.75);
+    color:#9fc2e0;
+    border-color:rgba(140,180,215,.3);
+  }
+  body.dark .tt-text::after{ content:""; }
+
+  /* 暗色下各区块统一沉底 */
+  body.dark main,
+  body.dark footer{ background:transparent; }
+  /* ===== 术式档案 · 纵向链 ===== */
+  .chain-section{
+    padding:120px 0;
+    background:#fff;
+  }
+  .chain-inner{ max-width:820px; margin:0 auto; padding:0 40px; }
+  .chain-head{ margin-bottom:64px; }
+  .chain-num{
+    font-size:11px; letter-spacing:.4em; color:#7fa8cc;
+    display:block; margin-bottom:20px;
+  }
+  .chain-title{
+    font-size:32px; font-weight:400; letter-spacing:.14em; color:#2c3e50;
+  }
+  .chain{
+    position:relative;
+    padding-left:36px;
+    border-left:1px solid rgba(140,180,215,.4);   /* 细蓝主线 */
+  }
+  .chain-item{
+    position:relative;
+    padding:0 0 56px 12px;
+  }
+  .chain-item:last-child{ padding-bottom:0; }
+  .chain-node{
+    position:absolute;
+    left:-42px; top:6px;
+    width:11px; height:11px; border-radius:50%;
+    background:#fff;
+    border:1.5px solid #6fa5cf;
+    box-shadow:0 0 0 4px #fff;
+  }
+  .chain-tag{
+    display:inline-block;
+    font-size:10px; letter-spacing:.3em;
+    color:#7fa8cc; margin-bottom:12px;
+  }
+  .chain-item h3{
+    font-size:22px; font-weight:400; letter-spacing:.16em;
+    color:#2c3e50; margin-bottom:14px;
+  }
+  .chain-item p{
+    font-size:14px; line-height:2; color:#66788a;
+    letter-spacing:.04em; max-width:620px;
+  }
+  @media (max-width:860px){
+    .chain-section{ padding:80px 0; }
+    .chain-title{ font-size:24px; }
+    .chain-item p{ font-size:13px; }
+  }
+
+
+  /* ===== 苍天之瞳 ===== */
+  .eye-section{
+    padding:120px 0;
+    background:linear-gradient(180deg,#fbfdff 0%, #eef6fc 100%);
+  }
+  .eye-inner{
+    max-width:1100px; margin:0 auto; padding:0 40px;
+  }
+  .eye-head{ text-align:center; margin-bottom:64px; }
+  .eye-num{
+    font-size:11px; letter-spacing:.4em;
+    color:#7fa8cc; display:block; margin-bottom:22px;
+  }
+  .eye-title{
+    font-size:40px; font-weight:400; letter-spacing:.2em;
+    color:#2c3e50; margin-bottom:18px;
+  }
+  .eye-sub{
+    font-size:14px; letter-spacing:.12em;
+    color:#8296a8;
+  }
+  .eye-stage{
+    display:grid; grid-template-columns:1.3fr 1fr;
+    gap:60px; align-items:center;
+  }
+  .eye-svg{ width:100%; height:auto; }
+  .eye-notes{ list-style:none; padding:0; }
+  .eye-notes li{
+    padding:18px 0;
+    border-bottom:1px solid rgba(140,180,215,.25);
+    font-size:14px; color:#5c6f80;
+    letter-spacing:.06em;
+  }
+  .eye-notes span{
+    display:inline-block; width:64px;
+    color:#5a8fc0; font-size:13px; letter-spacing:.2em;
+  }
+  @media (max-width:860px){
+    .eye-stage{ grid-template-columns:1fr; gap:36px; }
+    .eye-title{ font-size:30px; }
+  }
+  /* ===== 术式影像（视频 / 动图） ===== */
+  .motion-section{
+    background:var(--bg);
+    padding:130px 7vw;
+  }
+  .motion-head{
+    max-width:1080px;margin:0 auto 52px;
+    display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;
+  }
+  .motion-meta{
+    font-family:"Cormorant Garamond",serif;
+    font-size:10px;letter-spacing:.34em;color:rgba(111,133,153,.75);
+    padding-bottom:8px;
+  }
+  .motion-frame{
+    position:relative;
+    max-width:1080px;margin:0 auto;
+    aspect-ratio:16/9;                 /* 竖屏素材：给 frame 加 class="vertical" 后会变成 9/16 */
+    border:1px solid var(--line);
+    border-radius:3px;
+    overflow:hidden;
+    background:linear-gradient(160deg,#FBFDFE,#E8F1F8 58%,#DCEAF5);
+    box-shadow:0 26px 64px -36px rgba(157,191,217,.9);
+  }
+  .motion-frame.vertical{aspect-ratio:9/16;max-width:420px;}
+  .motion-frame::after{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
+    box-shadow:inset 0 0 90px rgba(243,248,252,.85), inset 0 0 0 1px rgba(255,255,255,.5);
+  }
+  .motion-video,
+  .motion-gif{
+    width:100%;height:100%;display:block;position:absolute;inset:0;
+    object-fit:cover;
+    filter:saturate(.94) contrast(1.02) brightness(1.02);
+  }
+  [hidden]{display:none !important;}
+  .motion-ph{
+    position:absolute;inset:0;z-index:2;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:20px;padding:6vw 7vw;text-align:center;
+  }
+  .ph-rings{position:relative;width:min(30vmin,190px);aspect-ratio:1;display:grid;place-items:center;}
+  .ph-rings i{
+    position:absolute;inset:0;border:1px solid rgba(157,191,217,.45);
+    border-radius:50%;animation:phRing 7s var(--ease) infinite;
+  }
+  .ph-rings i:nth-child(2){animation-delay:-1.7s;}
+  .ph-rings i:nth-child(3){animation-delay:-3.4s;}
+  .ph-rings i:nth-child(4){animation-delay:-5.1s;}
+  @keyframes phRing{0%{transform:scale(.55);opacity:0;}25%{opacity:1;}100%{transform:scale(1.35);opacity:0;}}
+  .ph-rings b{
+    font-family:"Cormorant Garamond",serif;font-weight:300;
+    font-size:clamp(46px,7vw,76px);line-height:1;color:var(--blue);
+    text-shadow:0 0 40px rgba(191,220,236,.95);
+    animation:phBreathe 5s ease-in-out infinite;
+  }
+  @keyframes phBreathe{0%,100%{opacity:.72;}50%{opacity:1;}}
+  .motion-ph .ph-title{
+    font-family:"Noto Serif SC","Source Han Serif SC",serif;
+    font-size:clamp(15px,1.8vw,19px);font-weight:300;letter-spacing:.2em;color:var(--ink);
+  }
+  .motion-ph .ph-hint{
+    font-size:11.5px;line-height:2;letter-spacing:.08em;color:rgba(111,133,153,.85);
+    max-width:520px;
+  }
+  .motion-ph .ph-hint code{
+    font-family:"Consolas","Courier New",monospace;font-size:11px;
+    background:rgba(255,255,255,.75);border:1px solid var(--line);
+    border-radius:2px;padding:1px 6px;color:#4A6272;
+  }
+  .motion-cap{
+    max-width:1080px;margin:20px auto 0;
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-family:"Cormorant Garamond",serif;
+    font-size:10.5px;letter-spacing:.3em;color:rgba(111,133,153,.8);
+  }
+  .motion-frame.vertical ~ .motion-cap{max-width:420px;}
+  @media (max-width:1000px){
+    .motion-section{padding:96px 7vw;}
+    .motion-ph{padding:8vw;}
+  }
+
+  /* ===== 留白语录屏 · 整屏一屏高 ===== */
+  .quote-screen{
+    min-height:100vh;
+    display:flex; align-items:center; justify-content:center;
+    background:#f4f9fd;
+    padding:0 40px;
+  }
+  .qs-track{
+    position:relative;
+    width:100%; max-width:900px; height:160px;
+  }
+  .qs-item{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    text-align:center;
+    font-size:28px; font-weight:300;
+    letter-spacing:.22em; line-height:1.9;
+    color:#3f5a70;
+    opacity:0;
+    transition:opacity 1.2s ease;
+    pointer-events:none;
+  }
+  .qs-item.active{ opacity:1; }
+  @media (max-width:860px){
+    .qs-item{ font-size:20px; letter-spacing:.14em; }
+}
+
+</style>
+</head>
+<body>
+<div class="eye-open" id="eyeOpen"></div>
+
+<!-- 全站动态薄云背景（三层，速度不同、方向相反） -->
+<div class="cloud-layer cloud-1"></div>
+<div class="cloud-layer cloud-2"></div>
+<div class="cloud-layer cloud-3"></div>
+
+
+<div class="progress" id="progress"></div>
+<div class="bg-glow"><i></i><i></i><i></i></div>
+<div class="corner-eye tl">
+  <svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="#9DBFD9" stroke-width="1">
+    <path d="M1 7 Q13 -1 25 7 Q13 15 1 7 Z"/><circle cx="13" cy="7" r="2.4"/>
+  </svg>
+</div>
+<div class="corner-eye br">
+  <svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="#9DBFD9" stroke-width="1">
+    <path d="M1 7 Q13 -1 25 7 Q13 15 1 7 Z"/><circle cx="13" cy="7" r="2.4"/>
+  </svg>
+</div>
+<div class="edge-deco edge-left">五条悟 · ごじょうさとる</div>
+<div class="edge-deco edge-right">ごじょうさとる</div>
+<nav>
+  <div class="brand" onclick="window.scrollTo({top:0,behavior:'smooth'})">五条悟 · ごじょうさとる</div>
+  <ul>
+    <li><a href="#profile">档案</a></li>
+    <li><a href="#ability">术式</a></li>
+    <li><a href="#eyes">六眼</a></li>
+    <li><a href="#void">无量空处</a></li>
+    <li><a href="#motion">影像</a></li>
+    <li><a href="#quotes">台词</a></li>
+    <li><a href="#battle">战绩</a></li>
+    <li><a href="#timeline">年表</a></li>
+    <li><a href="#tools">咒具</a></li>
+    <li><a href="#gallery">图集</a></li>
+    <li><a href="#faq">问答</a></li>
+  </ul>
+</nav>
+
+<div class="theme-toggle" id="themeToggle" title="切换明暗">
+  <span class="tt-dot"></span>
+  <span class="tt-text">暗</span>
+</div>
+
+<main>
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-frost"></div>
+    <div class="hero-figure" id="heroFigure">
+      <img src="wutiaowu.png" alt="五条悟">
+    </div>
+    <div class="hero-content">
+      <div class="hero-kicker">THE STRONGEST SORCERER</div>
+      <h1 class="hero-title">
+        五条悟
+        <span class="en">ごじょうさとる</span>
+      </h1>
+      <p class="hero-line">我是最强的<span class="dot"></span>天上天下，唯我独尊</p>
+      <div class="hero-meta">
+        <span>01 — PROFILE</span>
+        <span>TOKYO JUJUTSU HIGH</span>
+        <span>SPECIAL GRADE</span>
+      </div>
+    </div>
+    <div class="scroll-cue"><i></i>SCROLL</div>
+  </header>
+  <!-- 档案 -->
+  <section id="profile">
+    <div class="sec-head fade">
+      <div class="sec-num">01 / PROFILE</div>
+      <h2 class="sec-title">角色档案<small>CHARACTER FILE</small></h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="profile-card fade">
+      <div class="p-item"><div class="k">NAME</div><div class="v">五条悟<em>GOJO SATORU</em></div></div>
+      <div class="p-item"><div class="k">BIRTHDAY</div><div class="v">12 月 7 日<em>SAGITTARIUS</em></div></div>
+      <div class="p-item"><div class="k">HEIGHT</div><div class="v">190 cm<em>6' 3"</em></div></div>
+      <div class="p-item"><div class="k">VOICE</div><div class="v">中村悠一<em>NAKAMURA YUICHI</em></div></div>
+      <div class="p-item"><div class="k">AFFILIATION</div><div class="v">东京都立咒术高专<em>TOKYO JUJUTSU HIGH</em></div></div>
+      <div class="p-item"><div class="k">TECHNIQUE</div><div class="v">无下限术式<em>LIMITLESS</em></div></div>
+      <div class="p-item"><div class="k">GRADE</div><div class="v">特级咒术师<em>SPECIAL GRADE</em></div></div>
+      <div class="p-item"><div class="k">TITLE</div><div class="v">最强（喜欢吃一切甜食“喜久福”）<em>THE STRONGEST</em></div></div>
+    </div>
+  </section>
+  <!-- 术式 -->
+  <section id="ability">
+    <div class="sec-head fade">
+      <div class="sec-num">02 / TECHNIQUE</div>
+      <h2 class="sec-title">术式能力<small>CURSED TECHNIQUE（可点击查看）</small></h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="ability-grid fade">
+      <div class="ab-card" data-modal="m-limitless">
+        <div class="ab-icon"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="7"/><circle cx="22" cy="22" r="15"/><circle cx="22" cy="22" r="20"/></svg></div>
+        <div class="ab-no">01</div><h4>无下限术式</h4><div class="ab-jp">無下限呪術</div>
+        <p>把「无限」嵌入距离。任何接近都被无限分割，永远无法真正抵达。</p>
+        <div class="ab-more">点击查看详情 <span>→</span></div>
+      </div>
+      <div class="ab-card" data-modal="m-ka">
+        <div class="ab-icon"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><circle cx="22" cy="22" r="10"/><circle cx="22" cy="22" r="3" fill="#9DBFD9"/></svg></div>
+        <div class="ab-no">02</div><h4>术式顺转 · 苍</h4><div class="ab-jp">術式順転「蒼」</div>
+        <p>负向的无限制造引力，把万物拉向一点。收敛、吸附、压缩。</p>
+        <div class="ab-more">点击查看详情 <span>→</span></div>
+      </div>
+      <div class="ab-card" data-modal="m-aku">
+        <div class="ab-icon"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="3" fill="#9DBFD9"/><circle cx="22" cy="22" r="11"/><circle cx="22" cy="22" r="19"/></svg></div>
+        <div class="ab-no">03</div><h4>术式反转 · 赫</h4><div class="ab-jp">術式反転「赫」</div>
+        <p>反转咒力制造排斥，向外推开一切，如同掌心的小太阳。</p>
+        <div class="ab-more">点击查看详情 <span>→</span></div>
+      </div>
+      <div class="ab-card" data-modal="m-purple">
+        <div class="ab-icon"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" stroke-dasharray="3 5"/><circle cx="22" cy="22" r="13" stroke-dasharray="2 4"/><circle cx="22" cy="22" r="5"/></svg></div>
+        <div class="ab-no">04</div><h4>虚式 · 茈</h4><div class="ab-jp">虚式「茈」</div>
+        <p>苍与赫在极小一点重合，创生虚构质量。轨道之上，一切被抹除。</p>
+        <div class="ab-more">点击查看详情 <span>→</span></div>
+      </div>
+      <div class="ab-card" data-modal="m-domain">
+        <div class="ab-icon"><svg viewBox="0 0 44 44"><rect x="8" y="8" width="28" height="28" stroke-dasharray="2 4"/><circle cx="22" cy="22" r="9"/><circle cx="22" cy="22" r="1.5" fill="#9DBFD9"/></svg></div>
+        <div class="ab-no">05</div><h4>无量空处</h4><div class="ab-jp">無量空処</div>
+        <p>无限次的信息在一瞬间灌入，思考与行动同时停止。空，就是最强的形态。</p>
+        <div class="ab-more">点击查看详情 <span>→</span></div>
+      </div>
+      <div class="ab-card" data-modal="m-eye">
+        <div class="ab-icon"><svg viewBox="0 0 44 44"><path d="M4 22 Q22 4 40 22 Q22 40 4 22 Z"/><circle cx="22" cy="22" r="4"/></svg></div>
+        <div class="ab-no">06</div><h4>六眼</h4><div class="ab-jp">六眼</div>
+        <p>看见咒力的流动与结构，把消耗压到最低。是无下限能够运转的前提。</p>
+        <div class="ab-more">点击查看详情 <span>→</span></div>
+      </div>
+    </div>
+    <!-- 数据格：可点击 -->
+    <div class="stat-grid fade">
+      <div class="stat-cell big" data-modal="s-limitless"><b>∞</b><span>无下限</span></div>
+      <div class="stat-cell text" data-modal="s-domain"><b>无量空处</b><span>领域</span></div>
+      <div class="stat-cell big" data-modal="s-eye"><b>六眼</b><span>苍天之瞳</span></div>
+      <div class="stat-cell big" data-modal="s-record"><b>0</b><span>败绩</span></div>
+    </div>
+  </section>
+    <!-- ===== 术式解析 · 纵向链 ===== -->
+  <section class="chain-section" id="chain">
+    <div class="chain-inner">
+      <div class="chain-head">
+        <span class="chain-num">04 — TECHNIQUE</span>
+        <h2 class="chain-title">无下限 · 术式档案</h2>
+      </div>
+
+      <div class="chain">
+        <div class="chain-item">
+          <div class="chain-node"></div>
+          <span class="chain-tag">基础</span>
+          <h3>无下限</h3>
+          <p>在「无限」与「有限」之间制造分界。距离被无限拉长，逼近的物体永远无法真正接触。</p>
+        </div>
+
+        <div class="chain-item">
+          <div class="chain-node"></div>
+          <span class="chain-tag">顺转</span>
+          <h3>苍</h3>
+          <p>术式顺转，制造负向的吸引。将周围万物向一点收束，形成吞噬般的引力漩涡。</p>
+        </div>
+
+        <div class="chain-item">
+          <div class="chain-node"></div>
+          <span class="chain-tag">逆转</span>
+          <h3>赫</h3>
+          <p>术式反转，制造正向的斥力。以纯粹的能量将一切推离，形成不能靠近的排斥场。</p>
+        </div>
+
+        <div class="chain-item">
+          <div class="chain-node"></div>
+          <span class="chain-tag">合成</span>
+          <h3>茈</h3>
+          <p>「苍」与「赫」的融合。吸引力与排斥力相互叠加，撕裂出一条不可触及的真空轨迹。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+    <!-- ===== 苍天之瞳 · 咒力感知 ===== -->
+  <section class="eye-section" id="sight">
+    <div class="eye-inner">
+
+      <div class="eye-head">
+        <span class="eye-num">03 — SIX EYES</span>
+        <h2 class="eye-title">苍天之瞳</h2>
+        <p class="eye-sub">万物的咒力，在他眼中无所遁形。</p>
+      </div>
+
+      <div class="eye-stage">
+        <!-- 淡蓝线稿：咒力流动 -->
+        <svg class="eye-svg" viewBox="0 0 600 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#8fb9dd" stroke-width="1" opacity=".55">
+            <path d="M300 190 C 240 150, 180 140, 90 100"/>
+            <path d="M300 190 C 250 200, 160 210, 60 230"/>
+            <path d="M300 190 C 255 240, 200 290, 120 330"/>
+            <path d="M300 190 C 340 150, 420 130, 520 90"/>
+            <path d="M300 190 C 350 200, 450 215, 545 240"/>
+            <path d="M300 190 C 345 240, 400 300, 490 340"/>
+            <path d="M300 190 L 300 40"/>
+            <path d="M300 190 L 300 350"/>
+          </g>
+          <g stroke="#6fa5cf" stroke-width="1.2" opacity=".85">
+            <circle cx="300" cy="190" r="34"/>
+            <circle cx="300" cy="190" r="10"/>
+            <line x1="300" y1="156" x2="300" y2="170"/>
+            <line x1="300" y1="210" x2="300" y2="224"/>
+            <line x1="266" y1="190" x2="280" y2="190"/>
+            <line x1="320" y1="190" x2="334" y2="190"/>
+          </g>
+          <g fill="#6fa5cf">
+            <circle cx="90" cy="100" r="2.6"/>
+            <circle cx="60" cy="230" r="2.6"/>
+            <circle cx="120" cy="330" r="2.6"/>
+            <circle cx="520" cy="90" r="2.6"/>
+            <circle cx="545" cy="240" r="2.6"/>
+            <circle cx="490" cy="340" r="2.6"/>
+          </g>
+        </svg>
+
+        <ul class="eye-notes">
+          <li><span>流向</span>捕捉咒力在空间中的扩散方向</li>
+          <li><span>强弱</span>读取咒力的密度与层级</li>
+          <li><span>隐匿</span>被遮蔽的术式亦无处遁形</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+  <!-- 六眼 -->
+  <section id="eyes">
+    <div class="sec-head fade">
+      <div class="sec-num">03 / CURSED EYES</div>
+      <h2 class="sec-title">六眼解析<small>CURSED EYES ANALYSIS</small></h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="eye-wall fade">
+      <div class="eye-row">
+        <div class="e-no">01</div>
+        <div class="e-title">咒力可视化<small>PERCEPTION</small></div>
+        <div class="e-text">能直接看见咒力的流向、结构与残秽。对手的术式在眼里是一张展开的图纸，而不是黑箱。</div>
+      </div>
+      <div class="eye-row">
+        <div class="e-no">02</div>
+        <div class="e-title">极致低耗<small>EFFICIENCY</small></div>
+        <div class="e-text">把咒力消耗压缩到理论最低值。这是他能够长时间维持无下限的根本原因。</div>
+      </div>
+      <div class="eye-row">
+        <div class="e-no">03</div>
+        <div class="e-title">无限细分运算<small>CALCULATION</small></div>
+        <div class="e-text">无下限需要无止境的无限分割，只有六眼能实时完成这套运算。没有它，术式无法运转。</div>
+      </div>
+      <div class="eye-row">
+        <div class="e-no">04</div>
+        <div class="e-title">信息过载的代价<small>BURDEN</small></div>
+        <div class="e-text">六眼带来的是永不关闭的信息洪流。眼罩不是装饰，而是为了减少接收、保护大脑。</div>
+      </div>
+    </div>
+  </section>
+  <!-- 无量空处 -->
+  <section id="void">
+    <div class="void-atmos"><i></i><i></i><i></i></div>
+    <div class="void-clouds"></div>
+    <div class="void-core"></div>
+    <div class="void-ring r1"></div>
+    <div class="void-ring r2"></div>
+    <div class="void-ring r3"></div>
+    <div class="void-ring r4"></div>
+    <div class="void-ring r5"></div>
+    <div class="void-static s1"></div>
+    <div class="void-static s2"></div>
+    <div class="void-static s3"></div>
+    <div class="void-ticks">
+      <i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <div class="void-cross">
+      <i class="h"></i><i class="v"></i>
+      <i class="t1"></i><i class="t2"></i>
+      <i class="t3"></i><i class="t4"></i>
+    </div>
+    <div class="void-dust">
+      <i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i>
+    </div>
+    <div class="void-corner tl">DOMAIN EXPANSION</div>
+    <div class="void-corner tr">NO. 04 / ∞</div>
+    <div class="void-corner bl">TOKYO JUJUTSU HIGH</div>
+    <div class="void-corner br">ごじょうさとる</div>
+    <div class="void-content">
+      <div class="void-kicker">DOMAIN EXPANSION</div>
+      <h2 class="void-title">无量空处</h2>
+      <div class="void-divider"></div>
+      <div class="void-sub">INFINITE VOID</div>
+      <p class="void-desc">感知无限，即成为无限本身。</p>
+      <button class="void-enter" id="voidEnter">点击展开领域 <i>→</i></button>
+    </div>
+  </section>
+  <!-- ===== 术式影像：视频 / 动图 ===== -->
+  <section class="motion-section" id="motion">
+    <div class="motion-head fade">
+      <div class="sec-head" style="margin-bottom:0;">
+        <div class="sec-num">04 / MOTION</div>
+        <h2 class="sec-title">术式影像<small>MOTION CLIP</small></h2>
+      </div>
+      <div class="motion-meta">LOOP · MUTED · NO SOUND</div>
+    </div>
+
+    <div class="motion-frame fade" id="motionFrame">
+      <!-- ① 视频：H.264 排前面（全平台兼容），HEVC 原片作为第二备选 -->
+      <video class="motion-video" id="motionVideo"
+             autoplay muted loop playsinline preload="auto" hidden>
+        <source src="gojo-h264.mp4" type='video/mp4; codecs="avc1.640028"'>
+      </video>
+
+      <!-- ② 兜底图：视频缺失时自动顶上（使用同目录真实图片） -->
+      <img class="motion-gif" id="motionGif"
+           src="wutiaowu.png" alt="五条悟" hidden>
+
+      <!-- ③ 兜底：两个文件都没有时显示 -->
+      <div class="motion-ph" id="motionPh">
+        <div class="ph-rings"><i></i><i></i><i></i><i></i><b>∞</b></div>
+        <div class="ph-title">影像加载中</div>
+        <div class="ph-hint">
+          视频素材 <code>gojo-h264.mp4</code> 位于 <code>index.html</code> 同目录，
+          若未显示请刷新页面重试。
+        </div>
+      </div>
+    </div>
+    <div class="motion-cap">
+      <span>ごじょうさとる · MOTION</span>
+      <span>LOOP 06s</span>
+    </div>
+  </section>
+  <!-- 语录 -->
+  <section id="quotes">
+    <div class="sec-head fade">
+      <div class="sec-num">04 / WORDS</div>
+      <h2 class="sec-title">名台词<small>WORDS / QUOTES</small></h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="quote-list fade">
+      <div class="qt"><div class="qt-mark">“</div><div><div class="qt-text">天上天下，唯我独尊。</div><div class="qt-from">ごじょうさとる</div></div></div>
+      <div class="qt"><div class="qt-mark">“</div><div><div class="qt-text">我是最强的。</div><div class="qt-from">ごじょうさとる</div></div></div>
+      <div class="qt"><div class="qt-mark">“</div><div><div class="qt-text">无所谓，我会出手。</div><div class="qt-from">ごじょうさとる</div></div></div>
+      <div class="qt"><div class="qt-mark">“</div><div><div class="qt-text">规则，是由强者制定的。</div><div class="qt-from">ごじょうさとる</div></div></div>
+      <div class="qt"><div class="qt-mark">“</div><div><div class="qt-text">我不会让任何人死在我面前。</div><div class="qt-from">ごじょうさとる</div></div></div>
+      <div class="qt"><div class="qt-mark">“</div><div><div class="qt-text">我本来就可以是最强的。</div><div class="qt-from">ごじょうさとる</div></div></div>
+    </div>
+  </section>
+  <!-- 战斗记录：可点击 -->
+  <section id="battle">
+    <div class="sec-head fade">
+      <div class="sec-num">05 / BATTLE</div>
+      <h2 class="sec-title">战斗记录<small>BATTLE RECORD（可点击查看）</small></h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="battle-list fade">
+      <div class="battle-row" data-modal="b-jogo">
+        <div class="b-no">01</div>
+        <div class="b-vs">特级咒灵 · 漏瑚<small>VS JOGO</small></div>
+        <div class="b-result">几乎未尽全力，以绝对实力压制。</div>
+        <div class="b-tag">压倒性</div>
+      </div>
+      <div class="battle-row" data-modal="b-hanami">
+        <div class="b-no">02</div>
+        <div class="b-vs">特级咒灵 · 花御<small>VS HANAMI</small></div>
+        <div class="b-result">同期对峙，展现了无下限的绝对防御。</div>
+        <div class="b-tag">优势</div>
+      </div>
+      <div class="battle-row" data-modal="b-geto">
+        <div class="b-no">03</div>
+        <div class="b-vs">咒灵操使 · 夏油杰<small>VS GETO</small></div>
+        <div class="b-result">昔日挚友，也是他最难面对的一场。</div>
+        <div class="b-tag">挚友</div>
+      </div>
+      <div class="battle-row" data-modal="b-sukuna">
+        <div class="b-no">04</div>
+        <div class="b-vs">诅咒之王 · 两面宿傩<small>VS SUKUNA</small></div>
+        <div class="b-result">最强对最强，牵动整个故事的巅峰之战。</div>
+        <div class="b-tag">巅峰</div>
+      </div>
+      <div class="battle-row" data-modal="b-shibuya">
+        <div class="b-no">05</div>
+        <div class="b-vs">涩谷 · 狱门疆封印<small>SHIBUYA — SEALED</small></div>
+        <div class="b-result">被特级咒物封印，最强从战场退场。</div>
+        <div class="b-tag">封印</div>
+      </div>
+    </div>
+  </section>
+  <!-- 时间线 -->
+  <section id="timeline">
+    <div class="sec-head fade">
+      <div class="sec-num">06 / TIMELINE</div>
+      <h2 class="sec-title">时间线<small>SCENE TIMELINE</small></h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="tl-wrap fade">
+      <div class="tl-item">
+        <div class="tl-idx">CHAPTER 01</div>
+        <h4>学生时代</h4>
+        <p>与夏油杰并肩的高专岁月。天赋与傲慢并存的少年，第一次明白力量背后需要承担的东西。</p>
+        <span class="tl-tag">怀玉篇</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-idx">CHAPTER 02</div>
+        <h4>怀玉 · 玉折</h4>
+        <p>最沉重的一次失去。他从失败里站起来，成为后来那个把所有人护在身后的人。</p>
+        <span class="tl-tag">玉折篇</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-idx">CHAPTER 03</div>
+        <h4>教师时代</h4>
+        <p>回到东京咒术高专。把答案押在下一代身上——虎杖、伏黑、钉崎，是他选择的路。</p>
+        <span class="tl-tag">正篇</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-idx">CHAPTER 04</div>
+        <h4>涩谷事变</h4>
+        <p>被封印的最强。整座城市成为咒术界的转折点，也是他命运中最安静的一页。</p>
+        <span class="tl-tag">涩谷事变</span>
+      </div>
+    </div>
+  </section>
+  <!-- 咒具 -->
+  <section id="tools">
+    <div class="sec-head fade">
+      <div class="sec-num">07 / ARTIFACTS</div>
+      <h2 class="sec-title">咒具与咒物<small>ARTIFACTS（可以点击查看，不过单纯就是放大了）</small></h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="tool-grid fade">
+      <div class="tool-card" data-modal="t-prison">
+        <div class="t-no">01</div>
+        <h4>特级咒物 · 狱门疆</h4>
+        <div class="t-jp">特級呪物「獄門疆」</div>
+        <p>布满眼睛的立方体咒物，能将目标封入内部的「门」。条件成立后，几乎无法从内部打破。</p>
+        <div class="t-spec">
+          <div><span>类型</span><b>特级咒物</b></div>
+          <div><span>作用</span><b>封印</b></div>
+          <div><span>关联事件</span><b>涩谷事变</b></div>
+        </div>
+      </div>
+      <div class="tool-card" data-modal="t-blindfold">
+        <div class="t-no">02</div>
+        <h4>眼罩</h4>
+        <div class="t-jp">目隠し</div>
+        <p>遮住六眼的黑色眼罩。不是造型，而是为了减少无限信息涌入、保护大脑的必需品。</p>
+        <div class="t-spec">
+          <div><span>类型</span><b>日常用品</b></div>
+          <div><span>作用</span><b>限制六眼接收</b></div>
+          <div><span>材质</span><b>布料</b></div>
+        </div>
+      </div>
+      <div class="tool-card" data-modal="t-reverse">
+        <div class="t-no">03</div>
+        <h4>反转术式</h4>
+        <div class="t-jp">反転術式</div>
+        <p>把负面咒力反转为正向能量，用于治疗。他在生死之间领悟，从此趋近于不死的存在。</p>
+        <div class="t-spec">
+          <div><span>类型</span><b>术式</b></div>
+          <div><span>作用</span><b>自我修复</b></div>
+          <div><span>习得</span><b>生死之间</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ===== 留白语录屏 ===== -->
+  <section class="quote-screen" id="quoteScreen">
+    <div class="qs-track">
+      <p class="qs-item active">正因为是最强，所以才会孤独。</p>
+      <p class="qs-item">天上天下，唯我独尊。</p>
+      <p class="qs-item">我不需要别人理解我。</p>
+      <p class="qs-item">死者没有可回去的地方。</p>
+    </div>
+  </section>
+  <!-- 图集 -->
+  <section id="gallery">
+    <div class="sec-head fade">
+      <div class="sec-num">08 / GALLERY</div>
+      <h2 class="sec-title">图集<small>IMAGE ARCHIVE(可点击查看五条悟的帅照，本人一张张搜的)</small></h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="gal fade" id="gal"></div>
+  </section>
+  <!-- 关系：可点击 -->
+  <section id="relations">
+    <div class="sec-head fade">
+      <div class="sec-num">09 / RELATIONS</div>
+      <h2 class="sec-title">人物关系<small>RELATIONS（可点击查看关系）</small></h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="rel-grid fade">
+      <div class="rel-item" data-modal="r-geto">
+        <div class="r-no">01</div><h4>夏油杰</h4>
+        <p>学生时代的挚友，也是唯一被他当作对等存在的人。两人走过的路，最终在一个路口分开。</p>
+        <div class="r-more">VIEW →</div>
+      </div>
+      <div class="rel-item" data-modal="r-students">
+        <div class="r-no">02</div><h4>虎杖悠仁 / 伏黑惠 / 钉崎野蔷薇</h4>
+        <p>他带的第一批学生。把自己没能完成的事情，全部押在他们身上。</p>
+        <div class="r-more">VIEW →</div>
+      </div>
+      <div class="rel-item" data-modal="r-sukuna">
+        <div class="r-no">03</div><h4>两面宿傩</h4>
+        <p>最强的对手。每一次交锋都牵动整个故事的走向，也是最漫长的一场对峙。</p>
+        <div class="r-more">VIEW →</div>
+      </div>
+      <div class="rel-item" data-modal="r-nanami">
+        <div class="r-no">04</div><h4>七海建人</h4>
+        <p>同为高专的术师。风格截然相反，却在关键处彼此托付。</p>
+        <div class="r-more">VIEW →</div>
+      </div>
+      <div class="rel-item" data-modal="r-yuta">
+        <div class="r-no">05</div><h4>乙骨忧太</h4>
+        <p>被他寄予厚望的术师，也是「最强」之外被普遍认可的另一种可能。</p>
+        <div class="r-more">VIEW →</div>
+      </div>
+      <div class="rel-item" data-modal="r-shoko">
+        <div class="r-no">06</div><h4>家入硝子</h4>
+        <p>学生时代以来的同窗。唯一能在医学层面处理他伤势的人。</p>
+        <div class="r-more">VIEW →</div>
+      </div>
+    </div>
+  </section>
+  <!-- 登场章节 -->
+  <section id="chapters">
+    <div class="sec-head fade">
+      <div class="sec-num">10 / CHAPTERS</div>
+      <h2 class="sec-title">登场篇章<small>APPEARANCES</small></h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="ch-table fade">
+      <div class="ch-row">
+        <div class="c-year">2018</div>
+        <div class="c-name">咒术回战 · 正篇<small>JUJUTSU KAISEN</small></div>
+        <div class="c-desc">作为教师登场，贯穿全篇。</div>
+        <div class="c-tag">主要</div>
+      </div>
+      <div class="ch-row">
+        <div class="c-year">2019</div>
+        <div class="c-name">怀玉 · 玉折<small>HIDDEN INVENTORY / PREMATURE DEATH</small></div>
+        <div class="c-desc">学生时代的前传，人物塑造的核心篇章。</div>
+        <div class="c-tag">前传</div>
+      </div>
+      <div class="ch-row">
+        <div class="c-year">2021</div>
+        <div class="c-name">咒术回战 0 · 剧场版<small>JUJUTSU Kaisen 0</small></div>
+        <div class="c-desc">乙骨忧太的故事，五条作为引路人出场。</div>
+        <div class="c-tag">剧场版</div>
+      </div>
+      <div class="ch-row">
+        <div class="c-year">2023</div>
+        <div class="c-name">涩谷事变<small>SHIBUYA INCIDENT</small></div>
+        <div class="c-desc">被封印，成为全篇的转折点。</div>
+        <div class="c-tag">长篇</div>
+      </div>
+      <div class="ch-row">
+        <div class="c-year">2024</div>
+        <div class="c-name">终局篇<small>FINAL ARC</small></div>
+        <div class="c-desc">最强对最强，所有伏笔在此收束。</div>
+        <div class="c-tag">终局</div>
+      </div>
+    </div>
+  </section>
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="sec-head fade">
+      <div class="sec-num">11 / FAQ</div>
+      <h2 class="sec-title">常见问答<small>FAQ</small></h2>
+      <div class="sec-rule"></div>
+    </div>
+    <div class="faq-list fade">
+      <div class="faq-item">
+        <button class="faq-q">为什么五条悟被称为「最强」？<span class="f-icon">＋</span></button>
+        <div class="faq-a"><p>六眼把咒力掌控到极致，无下限提供绝对防御，苍、赫、茈完成攻防一体，领域展开补上必中手段。这套组合在咒术界没有明确的破解方式，因此被称为最强。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">六眼到底带来什么？<span class="f-icon">＋</span></button>
+        <div class="faq-a"><p>看见咒力流动、结构与残秽，把消耗压到极低，同时完成无下限所需的无限分割运算。没有六眼，无下限几乎无法维持。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">苍、赫、茈有什么区别？<span class="f-icon">＋</span></button>
+        <div class="faq-a"><p>苍是引力，赫是斥力，两者在一点重合就是茈——一条抹除路径的虚无轨道。前两个是「拉」和「推」，茈则是「不存在」。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">无量空处为什么可怕？<span class="f-icon">＋</span></button>
+        <div class="faq-a"><p>领域内会把无限次的信息强制灌入对手的大脑，思考与行动同时停摆。必中效果让对手连「反应」这个动作都无法完成。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">他和夏油杰是什么关系？<span class="f-icon">＋</span></button>
+        <div class="faq-a"><p>学生时代最好的挚友，也是唯一被他当作对等存在的人。这段关系是整部作品里五条悟最柔软也最沉重的部分。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">眼罩的作用是什么？<span class="f-icon">＋</span></button>
+        <div class="faq-a"><p>六眼接收的信息永不关闭，长时间使用会给大脑带来负担。眼罩用于减少信息涌入，保护精神，而非造型需要。</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">五条悟为什么没打过两面宿傩？<span class="f-icon">＋</span></button>
+        <div class="faq-a"><p>五条悟打不过两面宿傩，本质上是剧情层面的安排。肯定就是作者刻意让五条在这场对决里落败！并不是五条本身实力完全不及宿傩，是为了推动故事，把收尾的机会交给虎杖悠仁（因为他是主角，没办法。但为什么非要把五条悟写死，我服了）。</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="f-quote">“我是最强的。”</div>
+  <div class="f-line"></div>
+  <div class="f-brand">ごじょうさとる</div>
+  <div class="f-links">
+    <a href="#profile">档案</a>
+    <a href="#ability">术式</a>
+    <a href="#void">无量空处</a>
+    <a href="#battle">战绩</a>
+    <a href="#gallery">图集</a>
+    <a href="#faq">问答</a>
+  </div>
+  <div class="f-credit">本五条悟网站全由J用Pycharm制作（一行行敲代码很累的）由于兴趣。主题色为淡蓝白色，有点太白了，因为浅蓝色太难找了打不出来，不喜勿喷</div>
+</footer>
+<button class="top-btn" id="topBtn">↑</button>
+<!-- ============ 通用弹窗 ============ -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modalClose">×</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+<!-- ============ 沉浸式领域 ============ -->
+<div class="immersive" id="immersive">
+  <div class="im-bg"></div>
+  <div class="im-streams" id="imStreams"></div>
+  <div class="im-cross"></div>
+  <div class="im-cross-v"></div>
+  <div class="im-core">
+    <div class="im-ring"></div>
+    <div class="im-ring"></div>
+    <div class="im-ring"></div>
+    <div class="im-ring"></div>
+    <div class="im-ring"></div>
+  </div>
+  <div class="im-corner tl">DOMAIN EXPANSION</div>
+  <div class="im-corner bl">NO. 04 / ∞</div>
+  <div class="im-corner br">ごじょうさとる</div>
+  <button class="im-exit" id="imExit">退出领域 <i>×</i></button>
+  <div class="im-content">
+    <div class="im-label">DOMAIN EXPANSION</div>
+    <h2 class="im-title">无量空处</h2>
+    <div class="im-rule"></div>
+    <div class="im-sub">INFINITE VOID</div>
+    <p class="im-desc">感知无限，即成为无限本身。</p>
+  </div>
+</div>
+<!-- 灯箱 -->
+<div class="lbx" id="lbx">
+  <div class="lbx-stage">
+    <button class="lbx-close" id="lbxClose">×</button>
+    <img id="lbxImg" src="" alt="">
+    <div class="lbx-miss" id="lbxMiss">这张图片还没有放进文件夹<br><b id="lbxFile"></b></div>
+    <div class="lbx-cap" id="lbxCap"></div>
+    <button class="lbx-nav lbx-prev" id="lbxPrev">‹</button>
+    <button class="lbx-nav lbx-next" id="lbxNext">›</button>
+  </div>
+</div>
+<script>
+const progress = document.getElementById('progress');
+const topBtn = document.getElementById('topBtn');
+addEventListener('scroll', ()=>{
+  const h = document.documentElement;
+  progress.style.width = (h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+  topBtn.classList.toggle('show', h.scrollTop > 700);
+});
+topBtn.addEventListener('click', ()=>window.scrollTo({top:0,behavior:'smooth'}));
+const heroFigure = document.getElementById('heroFigure');
+const heroTitle = document.querySelector('.hero-title');
+addEventListener('scroll', ()=>{
+  const y = window.scrollY;
+  if(y < window.innerHeight){
+    heroTitle.style.transform = `translateY(${y*.18}px)`;
+    heroFigure.style.transform = `translateY(calc(-50% + ${y*.13}px))`;
+  }
+});
+const io = new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+},{threshold:.1});
+document.querySelectorAll('.fade').forEach(el=>io.observe(el));
+/* FAQ */
+document.querySelectorAll('.faq-item').forEach(item=>{
+  const q = item.querySelector('.faq-q');
+  const a = item.querySelector('.faq-a');
+  q.addEventListener('click', ()=>{
+    const open = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i=>{
+      i.classList.remove('open');
+      i.querySelector('.faq-a').style.maxHeight = null;
+    });
+    if(!open){
+      item.classList.add('open');
+      a.style.maxHeight = a.scrollHeight + 'px';
+    }
+  });
+});
+/* ============ 弹窗内容数据库 ============ */
+const MODALS = {
+  /* 战斗记录 */
+  'b-jogo': {
+    no: 'BATTLE · 01',
+    title: 'VS 漏瑚',
+    jp: 'JOGO — 特級呪霊',
+    body: `
+      <p>特级咒灵漏瑚主动挑上五条悟。它的火山咒术能直接烧穿建筑与人体，是少数能对特级术师造成威胁的存在。</p>
+      <p>但整场对局，五条悟几乎没有认真起来。漏瑚的火焰在无下限面前连「接近」都做不到。</p>
+      <p>这场战斗的意义不在于胜负，而是让漏瑚第一次意识到——<strong>「最强」这三个字，并不是比喻</strong>。</p>
+    `,
+    spec: [['对手', '漏瑚 / 特级咒灵'], ['结果', '压倒性压制'], ['关键点', '无下限挡下全部火焰']],
+    tags: ['压倒性', '火山咒术', '实力差距']
+  },
+  'b-hanami': {
+    no: 'BATTLE · 02',
+    title: 'VS 花御',
+    jp: 'HANAMI — 特級呪霊',
+    body: `
+      <p>花御是以「植物」为核心的咒灵，攻击方式偏向大面积、持续性，擅长把战场变成对自己有利的地形。</p>
+      <p>五条悟在这场交锋里展现了无下限的另一面：不是硬挡，而是<strong>让攻击根本落不到他身上</strong>。</p>
+      <p>整场对峙更像一次演示——咒术界最强的防御究竟能做到什么程度。</p>
+    `,
+    spec: [['对手', '花御 / 特级咒灵'], ['结果', '优势对峙'], ['关键点', '无下限的绝对防御']],
+    tags: ['优势', '植物咒术', '绝对防御']
+  },
+  'b-geto': {
+    no: 'BATTLE · 03',
+    title: 'VS 夏油杰',
+    jp: 'GETO SUGURU',
+    visual: `<div class="mv-avatar">杰</div>`,
+    body: `
+      <p>这是他最难面对的一场。对手不是咒灵、不是敌人，而是学生时代唯一被他当作对等存在的挚友。</p>
+      <p>两人的对决更像是一次<strong>「选择」的碰撞</strong>——各自走上了不同的路，最终必须在同一个地方收束。</p>
+      <p>胜负之外，这场战斗真正留下的，是五条悟心里那块始终没有愈合的地方。</p>
+    `,
+    spec: [['对手', '夏油杰'], ['关系', '昔日挚友'], ['意义', '人物最沉重的一场']],
+    tags: ['挚友', '宿敌', '最沉重']
+  },
+  'b-sukuna': {
+    no: 'BATTLE · 04',
+    title: 'VS 两面宿傩',
+    jp: 'RYOMEN SUKUNA — 詛呪之王',
+    visual: `<div class="mv-avatar" style="background:linear-gradient(135deg,#E8DFDF,#E8F1F8);color:#8A5A5A;">傩</div>`,
+    body: `
+      <p>最强对最强。这是整部作品最漫长、也最牵动人心的一场对峙。</p>
+      <p>两者的交错从很早就已经埋下，直到最后才真正正面对上。每一次交锋都改写了战局。</p>
+      <p>这场战斗没有简单的输赢，只有一个问题：<strong>「最强」到底意味着什么</strong>。</p>
+    `,
+    spec: [['对手', '两面宿傩 / 诅咒之王'], ['规模', '全篇巅峰'], ['意义', '最强对最强']],
+    tags: ['巅峰', '最强对最强', '终结之战']
+  },
+  'b-shibuya': {
+    no: 'BATTLE · 05',
+    title: '涩谷 · 狱门疆封印',
+    jp: 'SHIBUYA — SEALED',
+    body: `
+      <p>涩谷事变是他的命运转折点。五条悟为救出被卷入的平民进入涩谷，却被特级咒物「狱门疆」算计。</p>
+      <p>封印不是因为败北，而是一次精心设计的陷阱：利用他对众人的责任感，让他踏入无法反抗的条件。</p>
+      <p>他被封印的那一秒，也成了全篇最沉重的一页。</p>
+    `,
+    spec: [['地点', '涩谷'], ['方式', '狱门疆封印'], ['意义', '全篇转折点']],
+    tags: ['封印', '狱门疆', '转折']
+  },
+
+  'm-limitless': {
+    no: 'TECHNIQUE · 01',
+    title: '无下限术式',
+    jp: '無下限呪術',
+    visual: `<div class="mv-limitless"><div class="left">∞</div><div class="track"><div class="dot"></div></div><div class="right">0</div></div>`,
+    body: `
+      <p>把「无限」这个概念，直接嵌入距离本身。任何想要靠近五条悟的东西，都会被分割成一连串越来越小的距离：先走 1/2，再走 1/4，再走 1/8……永远只能接近，永远无法抵达。</p>
+      <p>所以攻击在没有碰到他之前，就已经失效了。这不是反弹、也不是护盾，而是<strong>「命中」这个结果从一开始就不存在</strong>。</p>
+      <p>代价是需要持续不断地进行无限分割运算，只有六眼能在同一时间完成这份计算。</p>
+    `,
+    spec: [
+      ['类型', '术式'],
+      ['作用', '绝对防御 / 距离嵌无限'],
+      ['前提', '六眼实时运算'],
+      ['代价', '持续大量咒力输出'],
+    ],
+    tags: ['绝对防御', '无限距离', '依赖六眼']
+  },
+  'm-ka': {
+    no: 'TECHNIQUE · 02',
+    title: '术式顺转 · 苍',
+    jp: '術式順転「蒼」',
+    visual: `<div class="mv-rings"><i></i><i></i><i></i><i></i></div>`,
+    body: `
+      <p>把无下限的咒力以负向方式释放，制造出极强的引力。周围的一切，包括空气、碎片、甚至人，都会被拉向一个中心点。</p>
+      <p>视觉上是雾蓝色的球体，像一个小型黑洞在掌心里慢慢张开。被吸附进去的东西会被压缩、撕裂，最终不复存在。</p>
+      <p>苍是「拉」，也是整套术里最克制的一招——看起来温和，但收敛时极其致命。</p>
+    `,
+    spec: [
+      ['性质', '引力 / 吸引'],
+      ['形态', '雾蓝色球体'],
+      ['动作', '收敛 · 吸附 · 压缩'],
+    ],
+    tags: ['引力', '吸附', '雾蓝']
+  },
+  'm-aku': {
+    no: 'TECHNIQUE · 03',
+    title: '术式反转 · 赫',
+    jp: '術式反転「赫」',
+    visual: `<div class="mv-out"><i></i><i></i><i></i><i></i></div>`,
+    body: `
+      <p>把咒力反向流动，让原本的负面能量变成正向的输出，于是产生极强的排斥力。所有靠近的东西，会被一股巨大的推力向四面八方推开。</p>
+      <p>表现是低饱和的暗红冲击，像一颗小太阳在眼前炸开。听起来很激烈，但实际画面是沉、稳、干净的一次开屏。</p>
+      <p>赫是「推」。与苍刚好相反，两者互补，构成术式的完整攻防体系。</p>
+    `,
+    spec: [
+      ['性质', '斥力 / 排斥'],
+      ['形态', '低饱和暗红'],
+      ['动作', '向外推开 · 冲击'],
+    ],
+    tags: ['斥力', '排斥', '暗红']
+  },
+  'm-purple': {
+    no: 'TECHNIQUE · 04',
+    title: '虚式 · 茈',
+    jp: '虚式「茈」',
+    visual: `<div class="mv-purple"><div class="core"></div></div>`,
+    body: `
+      <p>把苍的引力和赫的斥力，在极小的一点上强行重合。两种相反的力量相互抵消，反而创生出「虚构的质量」——一个本不该存在的质量。</p>
+      <p>沿着发射轨道，一切都被彻底抹除。不是被打穿、也不是被烧掉，而是<strong>被从存在中删除</strong>。</p>
+      <p>这是五条悟作为「最强」最有象征意义的一击：不是攻击，而是抹除。</p>
+    `,
+    spec: [
+      ['构成', '苍 + 赫 重合'],
+      ['性质', '虚构质量 / 抹除'],
+      ['范围', '轨道沿线'],
+    ],
+    tags: ['抹除', '虚构质量', '最强一击']
+  },
+  'm-domain': {
+    no: 'TECHNIQUE · 05',
+    title: '领域展开 · 无量空处',
+    jp: '領域展開「無量空処」',
+    visual: `<div class="mv-domain"><i></i><i></i><i></i><i></i></div>`,
+    body: `
+      <p>把咒力包裹成一个绝对闭合的空间，在其中强行灌入无限次的信息。对手的大脑被迫处理永远处理不完的信息，于是思考停摆、行动停滞、连「反应」这个动作都没办法完成。</p>
+      <p>这不是攻击型领域，也不是束缚型领域。它是一个<strong>「过度信息」的领域</strong>——用无限压垮有限。</p>
+      <p>必中效果让所有防御手段都失效，这是咒术界公认的最强领域展开之一。</p>
+    `,
+    spec: [
+      ['类型', '领域展开'],
+      ['效果', '强制灌入无限信息'],
+      ['状态', '思考与行动同时停止'],
+      ['特点', '必中 · 无条件'],
+    ],
+    tags: ['领域', '无限信息', '必中']
+  },
+  'm-eye': {
+    no: 'TECHNIQUE · 06',
+    title: '六眼',
+    jp: '六眼',
+    visual: `<div class="mv-eye"><svg viewBox="0 0 140 70"><path d="M4 35 Q70 2 136 35 Q70 68 4 35 Z"/><circle cx="70" cy="35" r="10"/><circle cx="70" cy="35" r="4" fill="#9DBFD9"/></svg></div>`,
+    body: `
+      <p>与生俱来的特殊眼睛。能直接看见咒力的流动、结构、残秽，对手的术式在眼里是一张完全展开的图纸。</p>
+      <p>同时，六眼让咒力的消耗压到理论最低值——这就是五条悟能长时间维持无下限的根本原因。没有六眼，无下限根本无法运转。</p>
+      <p>代价是永不关闭的信息洪流。眼罩不是装饰，而是为了减少接收、保护大脑。</p>
+    `,
+    spec: [
+      ['性质', '天生 · 特殊体质'],
+      ['能力', '咒力可视化'],
+      ['附带', '极致低耗'],
+      ['代价', '信息过载'],
+    ],
+    tags: ['天赋', '可视化', '信息过载']
+  },
+  /* 数据格 */
+  's-limitless': {
+    no: 'STAT · ∞',
+    title: '无下限',
+    jp: 'LIMITLESS',
+    visual: `<div class="mv-limitless" style="width:200px;"><div class="left">∞</div><div class="track"><div class="dot"></div></div><div class="right">0</div></div>`,
+    body: `
+      <p>「∞」代表无下限术式。它所描述的不是一个数字，而是一种状态：距离被无限分割，任何接近永远无法抵达终点。</p>
+      <p>用数学的语言来说，是一条无限趋近但永不相交的曲线。用战斗的语言来说，就是<strong>没有任何攻击能真正命中</strong>。</p>
+    `,
+    spec: [['含义', '无限距离'], ['作用', '绝对防御'], ['表现', '数字 ∞']],
+    tags: ['∞', '绝对防御']
+  },
+  's-domain': {
+    no: 'STAT · 1',
+    title: '无量空处',
+    jp: '领域',
+    visual: `<div class="mv-domain"><i></i><i></i><i></i><i></i></div>`,
+    body: `
+      <p>一个人只有一个领域。<strong>「1」代表着五条悟的唯一一个领域展开：无量空处。</strong></p>
+      <p>但就是这一个领域，让他在咒术界几乎没有对手。领域的强度不取决于数量，而取决于完成的精度。</p>
+    `,
+    spec: [['数量', '1'], ['名称', '无量空处'], ['特点', '必中 · 过度信息']],
+    tags: ['领域', '唯一']
+  },
+  's-eye': {
+    no: 'STAT · 6',
+    title: '六眼',
+    jp: 'CURSED EYES',
+    visual: `<div class="mv-eye" style="width:180px;height:90px;"><svg viewBox="0 0 140 70"><path d="M4 35 Q70 2 136 35 Q70 68 4 35 Z"/><circle cx="70" cy="35" r="12"/><circle cx="70" cy="35" r="5" fill="#9DBFD9"/></svg></div>`,
+    body: `
+      <p>「6」不是指六只眼睛，而是六种超越常人的感知维度。百年一遇的特殊体质，与生俱来的天赋。</p>
+      <p>六眼让无下限术式得以运转，也成就了咒术界「最强」这个称号。</p>
+    `,
+    spec: [['含义', '六眼 → 六种感知'], ['稀有度', '百年一遇'], ['作用', '驱动无下限']],
+    tags: ['六眼', '天赋', '百年一遇']
+  },
+  's-record': {
+    no: 'STAT · 00',
+    title: '败绩',
+    jp: 'NO DEFEAT',
+    visual: `<div style="font-family:'Cormorant Garamond',serif;font-size:72px;color:var(--blue);font-weight:300;letter-spacing:.1em;">00</div>`,
+    body: `
+      <p>「00」代表在正篇剧情中明确的败绩数量。</p>
+      <p>不是没有对手、也不是没有艰难的战斗，而是<strong>每一次真正交锋的结果，都指向他这一侧</strong>。这也正是「最强」这个称号的来源。</p>
+    `,
+    spec: [['败绩', '0'], ['称号来源', '最强'], ['评价', '咒术界公认']],
+    tags: ['00', '最强', '无败']
+  },
+  /* 咒具 */
+  't-prison': {
+    no: 'ARTIFACT · 01',
+    title: '特级咒物 · 狱门疆',
+    jp: '特級呪物「獄門疆」',
+    body: `
+      <p>布满眼睛的立方体咒物。它的作用是「封印」——把目标封入内部封闭的「门」中，一旦条件成立，便几乎无法从内部打破。</p>
+      <p>涩谷事变中，五条悟被这枚咒物封印，最强由此从战场消失，整部作品的走向也随之改变。</p>
+    `,
+    spec: [['类型', '特级咒物'], ['作用', '封印'], ['关联事件', '涩谷事变']],
+    tags: ['封印', '涩谷', '关键转折']
+  },
+  't-blindfold': {
+    no: 'ARTIFACT · 02',
+    title: '眼罩',
+    jp: '目隠し',
+    body: `
+      <p>遮住六眼的黑色眼罩。看似造型，实则是一名六眼持有者不得不佩戴的必需品。</p>
+      <p>六眼接收的信息永不关闭。长时间接收，会给大脑带来极大的负担。眼罩用于减少信息涌入，保护精神。</p>
+      <p>当他摘下眼罩时，也意味着——他准备全力一下了。</p>
+    `,
+    spec: [['类型', '日常用品'], ['作用', '限制六眼接收'], ['象征', '「我要认真了」']],
+    tags: ['眼罩', '限制', '象征']
+  },
+  't-reverse': {
+    no: 'ARTIFACT · 03',
+    title: '反转术式',
+    jp: '反転術式',
+    body: `
+      <p>把负面的咒力反转为正向能量，用于治疗。术师之间，这是极难掌握的一种技巧。</p>
+      <p>五条悟在生死之间领悟了反转术式，从此他能自主修复身体的伤害，趋近于不死的存在。</p>
+    `,
+    spec: [['类型', '术式'], ['作用', '自我修复'], ['习得方式', '生死之间']],
+    tags: ['恢复', '不死性', '习得']
+  },
+  /* 人物关系 */
+  'r-geto': {
+    no: 'RELATION · 01',
+    title: '夏油杰',
+    jp: 'GETO SUGURU',
+    visual: `<div class="mv-avatar">杰</div>`,
+    body: `
+      <p>学生时代的挚友。也是唯一一个被五条悟当作「对等存在」的人。</p>
+      <p>两人曾并肩走过一段岁月。但夏油杰最终选择了另一条路，两人从此分道扬镳，成为彼此最难面对的一战。</p>
+      <p>这段关系，是五条悟身上最柔软、也最沉重的部分。</p>
+    `,
+    spec: [['关系', '挚友 / 宿敌'], ['时期', '学生时代'], ['影响', '人物性格转折点']],
+    tags: ['挚友', '分道', '沉重']
+  },
+  'r-students': {
+    no: 'RELATION · 02',
+    title: '虎杖悠仁 / 伏黑惠 / 钉崎野蔷薇',
+    jp: 'STUDENTS',
+    visual: `<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;"><div class="mv-avatar">虎</div><div class="mv-avatar">伏</div><div class="mv-avatar">钉</div></div>`,
+    body: `
+      <p>五条悟回到东京咒术高专后亲手带的第一批学生。</p>
+      <p>他不是一名普通的教师。学生不是他的任务，而是他的答案——他把自己没能完成的事情，全部押在他们身上。</p>
+      <p>他想要培养出「能和自己站在一起」的人。这是他作为教师最深的执念。</p>
+    `,
+    spec: [['关系', '师生'], ['身份', '一年级成员'], ['意义', '五条悟的「答案」']],
+    tags: ['学生', '下一代', '希望']
+  },
+  'r-sukuna': {
+    no: 'RELATION · 03',
+    title: '两面宿傩',
+    jp: 'RYOMEN SUKUNA',
+    visual: `<div class="mv-avatar" style="background:linear-gradient(135deg,#E8DFDF,#E8F1F8);color:#8A5A5A;">傩</div>`,
+    body: `
+      <p>诅咒之王。最强的对手。</p>
+      <p>两人的每一次交锋，都牵动整个故事的走向。最强 vs 最强，也是读者心中分量最重的一场对决。</p>
+    `,
+    spec: [['关系', '最强对手'], ['身份', '诅咒之王'], ['对决', '巅峰之战']],
+    tags: ['宿敌', '巅峰', '最强']
+  },
+  'r-nanami': {
+    no: 'RELATION · 04',
+    title: '七海建人',
+    jp: 'NANAMI KENTO',
+    visual: `<div class="mv-avatar">海</div>`,
+    body: `
+      <p>同为高专的术师，也是五条悟信任的同伴之一。</p>
+      <p>两人风格截然相反。五条悟张扬、强大、像太阳；七海冷静、克制、像灯塔。可正是这种反差，让两人在关键处彼此托付。</p>
+    `,
+    spec: [['关系', '同伴 / 同僚'], ['风格', '对立互补'], ['信任度', '高']],
+    tags: ['同伴', '互补', '信任']
+  },
+  'r-yuta': {
+    no: 'RELATION · 05',
+    title: '乙骨忧太',
+    jp: 'OKKOTSU YUTA',
+    visual: `<div class="mv-avatar">骨</div>`,
+    body: `
+      <p>被他寄予厚望的术师。是「最强」之外，被普遍认可的另一种可能。</p>
+      <p>五条悟对他有着特殊的关注，甚至在某种意义上，把他当作某种「传承」的对象。</p>
+    `,
+    spec: [['关系', '被寄予厚望'], ['能力', '特级'], ['认可度', '极高']],
+    tags: ['传承', '特级', '另一种可能']
+  },
+  'r-shoko': {
+    no: 'RELATION · 06',
+    title: '家入硝子',
+    jp: 'IEIRI SHOKO',
+    visual: `<div class="mv-avatar">硝</div>`,
+    body: `
+      <p>学生时代以来的同窗好友，也是唯一能在医学层面处理五条悟伤势的人。</p>
+      <p>她是那个看似旁观、实则始终在场的人。两人之间没有过多情绪描写，但彼此都知道对方是自己的老友。</p>
+    `,
+    spec: [['关系', '同窗 / 老友'], ['能力', '反转术式 · 治疗'], ['位置', '后方支持']],
+    tags: ['同窗', '治疗', '老友']
+  }
+};
+/* ============ 弹窗控制 ============ */
+const modalMask = document.getElementById('modalMask');
+const modalContent = document.getElementById('modalContent');
+const modalClose = document.getElementById('modalClose');
+function openModal(key){
+  const data = MODALS[key];
+  if(!data) return;
+  let html = '';
+  html += `<div class="modal-no">${data.no}</div>`;
+  html += `<h3 class="modal-title">${data.title}</h3>`;
+  html += `<div class="modal-jp">${data.jp}</div>`;
+  html += `<div class="modal-rule"></div>`;
+  if(data.visual) html += `<div class="modal-visual">${data.visual}</div>`;
+  html += `<div class="modal-body">${data.body}</div>`;
+  if(data.spec && data.spec.length){
+    html += `<div class="modal-spec">`;
+    data.spec.forEach(([k,v])=>{
+      html += `<div><span>${k}</span><b>${v}</b></div>`;
+    });
+    html += `</div>`;
+  }
+  if(data.tags && data.tags.length){
+    html += `<div class="modal-tags">`;
+    data.tags.forEach(t=>{ html += `<span>${t}</span>`; });
+    html += `</div>`;
+  }
+  modalContent.innerHTML = html;
+  modalMask.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(){
+  modalMask.classList.remove('open');
+  document.body.style.overflow = '';
+}
+modalClose.addEventListener('click', closeModal);
+modalMask.addEventListener('click', e=>{ if(e.target===modalMask) closeModal(); });
+/* 给所有 data-modal 元素绑定点击 */
+document.querySelectorAll('[data-modal]').forEach(el=>{
+  el.addEventListener('click', ()=>openModal(el.dataset.modal));
+});
+/* ============ 沉浸式领域 ============ */
+const immersive = document.getElementById('immersive');
+const voidEnter = document.getElementById('voidEnter');
+const imExit = document.getElementById('imExit');
+const imStreams = document.getElementById('imStreams');
+function buildStreams(){
+  imStreams.innerHTML = '';
+  const chars = '0123456789∞∂∑∏∫約束呪力無下限六眼領域虚式茈';
+  const count = window.innerWidth < 768 ? 10 : 18;
+  for(let i=0;i<count;i++){
+    const s = document.createElement('span');
+    let str = '';
+    for(let j=0;j<40;j++){
+      str += chars[Math.floor(Math.random()*chars.length)];
+    }
+    s.textContent = str;
+    s.style.top = (Math.random()*100) + '%';
+    s.style.left = '0';
+    s.style.animationDuration = (3 + Math.random()*4) + 's';
+    s.style.animationDelay = (Math.random()*2) + 's';
+    s.style.opacity = (0.15 + Math.random()*0.25);
+    imStreams.appendChild(s);
+  }
+}
+buildStreams();
+function openImmersive(){
+  buildStreams();
+  immersive.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeImmersive(){
+  immersive.classList.remove('open');
+  document.body.style.overflow = '';
+}
+voidEnter.addEventListener('click', openImmersive);
+imExit.addEventListener('click', closeImmersive);
+/* ============ 图集 ============ */
+const IMGS = [
+  {f:'g1.webp' , name:'PORTRAIT · 01'},
+  {f:'g2.webp', name:'PORTRAIT · 02'},
+  {f:'g3.webp', name:'SCENE · 01'},
+  {f:'g4.webp', name:'SCENE · 02'},
+  {f:'g5.webp', name:'CURSED EYES'},
+  {f:'g6.webp', name:'DOMAIN'},
+  {f:'g7.webp', name:'STUDENT ERA'},
+  {f:'g8.webp', name:'STRONGEST'},
+  {f:'g9.webp', name:'SCENE · 01'},
+  {f:'g10.webp', name:'SCENE · 02'},
+];
+const gal = document.getElementById('gal');
+IMGS.forEach((it,i)=>{
+  const d = document.createElement('div');
+  d.className = 'g-item';
+  d.innerHTML = `<img src="${it.f}" alt="${it.name}"><div class="g-name">${it.name}</div>`;
+  d.addEventListener('click', ()=>openLbx(i));
+  gal.appendChild(d);
+  const img = d.querySelector('img');
+  img.onerror = function(){ img.remove(); d.classList.add('empty'); };
+});
+/* 灯箱 */
+const lbx = document.getElementById('lbx');
+const lbxImg = document.getElementById('lbxImg');
+const lbxMiss = document.getElementById('lbxMiss');
+const lbxFile = document.getElementById('lbxFile');
+const lbxCap = document.getElementById('lbxCap');
+const lbxClose = document.getElementById('lbxClose');
+const lbxPrev = document.getElementById('lbxPrev');
+const lbxNext = document.getElementById('lbxNext');
+let curIdx = 0;
+function openLbx(i){
+  curIdx = i;
+  const it = IMGS[i];
+  lbxCap.textContent = it.name;
+  lbxMiss.style.display = 'none';
+  lbxImg.style.display = 'block';
+  lbxImg.src = it.f;
+  lbxImg.onerror = function(){
+    lbxImg.style.display = 'none';
+    lbxMiss.style.display = 'block';
+    lbxFile.textContent = it.f;
+  };
+  lbx.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLbx(){
+  lbx.classList.remove('open');
+  document.body.style.overflow = '';
+}
+function stepLbx(d){ openLbx((curIdx + d + IMGS.length) % IMGS.length); }
+lbxClose.addEventListener('click', closeLbx);
+lbxPrev.addEventListener('click', e=>{e.stopPropagation(); stepLbx(-1);});
+lbxNext.addEventListener('click', e=>{e.stopPropagation(); stepLbx(1);});
+lbx.addEventListener('click', e=>{ if(e.target===lbx) closeLbx(); });
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape'){
+    if(immersive.classList.contains('open')){ closeImmersive(); return; }
+    if(modalMask.classList.contains('open')){ closeModal(); return; }
+    closeLbx();
+  }
+  if(lbx.classList.contains('open')){
+    if(e.key === 'ArrowLeft') stepLbx(-1);
+    if(e.key === 'ArrowRight') stepLbx(1);
+  }
+});
+</script>
+
+<script>
+(function(){
+  var btn = document.getElementById('themeToggle');
+  var txt = btn.querySelector('.tt-text');
+  if(localStorage.getItem('theme')==='dark'){
+    document.body.classList.add('dark');
+    txt.textContent='明';
+  }
+  btn.addEventListener('click',function(){
+    var on = document.body.classList.toggle('dark');
+    txt.textContent = on ? '明' : '暗';
+    localStorage.setItem('theme', on ? 'dark' : 'light');
+  });
+})();
+</script>
+<script>
+  (function(){
+    var v = document.getElementById('motionVideo');
+    var g = document.getElementById('motionGif');
+    var ph = document.getElementById('motionPh');
+    if(!v || !g || !ph) return;
+
+    var state = { video:false, gif:false };
+
+    function render(){
+      var showVideo = state.video;
+      var showGif   = !showVideo && state.gif;
+      var showPh    = !showVideo && !showGif;
+      v.hidden  = !showVideo;
+      g.hidden  = !showGif;
+      ph.hidden = !showPh;
+    }
+    render();
+
+    v.addEventListener('loadeddata', function(){
+      if(!v.videoWidth && !v.videoHeight) return;   /* 空文件守卫 */
+      state.video = true;
+      render();
+      v.play().catch(function(){});
+    });
+    v.addEventListener('error', function(){
+      state.video = false;
+      render();
+    });
+
+    g.addEventListener('load', function(){
+      if(g.naturalWidth === 0) return;
+      state.gif = true;
+      render();
+    });
+    g.addEventListener('error', function(){
+      state.gif = false;
+      render();
+    });
+
+    /* 图片可能在脚本执行前就已加载完成，补一次初始判定 */
+    if(g.complete && g.naturalWidth > 0){ state.gif = true; render(); }
+    if(v.readyState >= 2 && (v.videoWidth || v.videoHeight)){ state.video = true; render(); }
+  })();
+</script>
+<script>
+  /* ============ 点击波纹：鼠标 + 触屏 ============ */
+  (function(){
+    var SIZE = 80;
+    var lastTouch = 0;
+    var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function createRipple(x, y){
+      var r = document.createElement('div');
+      r.className = 'ripple';
+      r.style.left = (x - SIZE/2) + 'px';
+      r.style.top  = (y - SIZE/2) + 'px';
+      document.body.appendChild(r);
+      r.addEventListener('animationend', function(){ r.remove(); });
+      /* animationend 兜底：极低速设备可能不触发 */
+      setTimeout(function(){ if(r.parentNode) r.remove(); }, 1400);
+    }
+
+    document.addEventListener('click', function(e){
+      if(REDUCED) return;
+      /* 触屏后的模拟 click 已由 touchstart 画过波纹，跳过 */
+      if(Date.now() - lastTouch < 500) return;
+      createRipple(e.clientX, e.clientY);
+    });
+
+    document.addEventListener('touchstart', function(e){
+      if(REDUCED) return;
+      var t = e.touches[0];
+      if(!t) return;
+      var now = Date.now();
+      if(now - lastTouch < 250) return;   /* 连续滑动的多点去重 */
+      lastTouch = now;
+      createRipple(t.clientX, t.clientY);
+    }, {passive:true});
+  })();
+</script>
+<script>
+  (function(){
+    var items = document.querySelectorAll('.qs-item');
+    if(!items.length) return;
+    var i = 0;
+    setInterval(function(){
+      items[i].classList.remove('active');
+      i = (i + 1) % items.length;
+      items[i].classList.add('active');
+    }, 2700);   /* 每 2.7 秒切换一句 */
+  })();
+</script>
+</body>
+</html>
