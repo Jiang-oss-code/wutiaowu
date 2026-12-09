@@ -512,7 +512,7 @@
      只留下黑色墨线，这样既能看到插画，又不会把浅色底盖成灰板 */
   footer::before{
     content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-    background:url("gojo-bg.jpg") center 62% / cover no-repeat;
+    background:url("gojo-bg.webp") center 62% / cover no-repeat;
     opacity:.90;mix-blend-mode:multiply;
   }
   /* 中区蒙版：把文字所在位置提回接近原底色，保证正文对比度 */
@@ -1137,7 +1137,12 @@
   .motion-gif{
     width:100%;height:100%;display:block;position:absolute;inset:0;
     object-fit:cover;
-    filter:saturate(.94) contrast(1.02) brightness(1.02);
+  }
+  .motion-gif{ filter:saturate(.94) contrast(1.02) brightness(1.02); }
+  /* 视频不再挂 filter：filter 会让视频脱离硬件解码直出、走软件合成，手机上明显更卡更耗电 */
+  .motion-video{
+    transform:translateZ(0);
+    backface-visibility:hidden;
   }
   [hidden]{display:none !important;}
   .motion-ph{
@@ -1265,7 +1270,10 @@
   <header class="hero">
     <div class="hero-frost"></div>
     <div class="hero-figure" id="heroFigure">
-      <img src="wutiaowu.png" alt="五条悟">
+      <picture>
+        <source srcset="wutiaowu.webp" type="image/webp">
+        <img src="wutiaowu.png" alt="五条悟" fetchpriority="high" decoding="async">
+      </picture>
     </div>
     <div class="hero-content">
       <div class="hero-kicker">THE STRONGEST SORCERER</div>
@@ -1522,15 +1530,17 @@
     </div>
 
     <div class="motion-frame fade" id="motionFrame">
-      <!-- ① 视频：H.264 排前面（全平台兼容），HEVC 原片作为第二备选 -->
+      <!-- ① 视频：已转为真正的 H.264（Main/3.1 + faststart），手机全平台可播。
+           首屏只加载 8KB 封面立刻出画面；视频本体等滚动到本版块才请求，不抢首屏带宽 -->
       <video class="motion-video" id="motionVideo"
-             autoplay muted loop playsinline preload="auto" hidden>
-        <source src="gojo-h264.mp4" type='video/mp4; codecs="avc1.640028"'>
+             muted loop playsinline preload="none"
+             poster="gojo-poster.jpg">
+        <source data-src="gojo-h264.mp4" type="video/mp4">
       </video>
 
-      <!-- ② 兜底图：视频缺失时自动顶上（使用同目录真实图片） -->
+      <!-- 兜底图：仅在视频确认无法播放时才加载；用 16:9 视频首帧，体积小且不会裁切变形 -->
       <img class="motion-gif" id="motionGif"
-           src="wutiaowu.png" alt="五条悟" hidden>
+           data-src="gojo-poster.jpg" alt="五条悟" hidden>
 
       <!-- ③ 兜底：两个文件都没有时显示 -->
       <div class="motion-ph" id="motionPh">
@@ -2337,7 +2347,7 @@ const gal = document.getElementById('gal');
 IMGS.forEach((it,i)=>{
   const d = document.createElement('div');
   d.className = 'g-item';
-  d.innerHTML = `<img src="${it.f}" alt="${it.name}"><div class="g-name">${it.name}</div>`;
+  d.innerHTML = `<img src="${it.f}" alt="${it.name}" loading="lazy" decoding="async"><div class="g-name">${it.name}</div>`;
   d.addEventListener('click', ()=>openLbx(i));
   gal.appendChild(d);
   const img = d.querySelector('img');
@@ -2412,28 +2422,59 @@ document.addEventListener('keydown', e=>{
     var ph = document.getElementById('motionPh');
     if(!v || !g || !ph) return;
 
-    var state = { video:false, gif:false };
+    var state = { video:true, gif:false, started:false };
 
     function render(){
       var showVideo = state.video;
       var showGif   = !showVideo && state.gif;
-      var showPh    = !showVideo && !showGif;
+      var showPh    = !showVideo && !state.gif;
       v.hidden  = !showVideo;
       g.hidden  = !showGif;
       ph.hidden = !showPh;
     }
+
+    function ensurePlay(){
+      var p = v.play();
+      if(p && p.catch) p.catch(function(){});
+    }
+
+    /* 视频失败才去请求兜底图，避免首屏抢带宽 */
+    function useFallback(){
+      if(!state.video) return;
+      state.video = false;
+      if(!g.getAttribute('src') && g.dataset.src) g.src = g.dataset.src;
+      render();
+    }
+
     render();
 
+    /* 滚动临近本版块时才加载视频本体：首屏更轻、刷新更快 */
+    function startVideo(){
+      if(state.started) return;
+      state.started = true;
+      var s = v.querySelector('source');
+      if(s && s.dataset.src) s.src = s.dataset.src;
+      v.load();
+      ensurePlay();
+      /* 9 秒内仍解不出画面就退回兜底图，不让用户停在空框上 */
+      setTimeout(function(){
+        if(state.video && !v.videoWidth) useFallback();
+      }, 9000);
+    }
+
     v.addEventListener('loadeddata', function(){
-      if(!v.videoWidth && !v.videoHeight) return;   /* 空文件守卫 */
+      if(!v.videoWidth && !v.videoHeight){ useFallback(); return; }  /* 空文件守卫 */
       state.video = true;
       render();
-      v.play().catch(function(){});
+      ensurePlay();
     });
-    v.addEventListener('error', function(){
-      state.video = false;
-      render();
-    });
+    v.addEventListener('canplay', ensurePlay);
+    v.addEventListener('error', function(){ if(state.started) useFallback(); });
+    /* <source> 自身的错误不会冒泡到 video，这里兜住 */
+    var srcs = v.getElementsByTagName('source');
+    for(var i=0;i<srcs.length;i++){
+      srcs[i].addEventListener('error', function(){ if(state.started) useFallback(); });
+    }
 
     g.addEventListener('load', function(){
       if(g.naturalWidth === 0) return;
@@ -2445,9 +2486,31 @@ document.addEventListener('keydown', e=>{
       render();
     });
 
-    /* 图片可能在脚本执行前就已加载完成，补一次初始判定 */
-    if(g.complete && g.naturalWidth > 0){ state.gif = true; render(); }
+    /* 已在视口内（例如直接带 #motion 打开）则立即加载 */
     if(v.readyState >= 2 && (v.videoWidth || v.videoHeight)){ state.video = true; render(); }
+
+    if('IntersectionObserver' in window){
+      var io = new IntersectionObserver(function(es){
+        for(var k=0;k<es.length;k++){
+          if(es[k].isIntersecting){ io.disconnect(); startVideo(); break; }
+        }
+      }, {rootMargin:'250px 0px'});
+      io.observe(v);
+    } else {
+      startVideo();
+    }
+
+    /* 自动播放被拦截时（部分安卓浏览器），首次触摸页面即恢复播放 */
+    var unlocked = false;
+    function unlock(){
+      if(unlocked || !state.video) return;
+      unlocked = true;
+      ensurePlay();
+      document.removeEventListener('touchstart', unlock);
+      document.removeEventListener('click', unlock);
+    }
+    document.addEventListener('touchstart', unlock, {passive:true});
+    document.addEventListener('click', unlock);
   })();
 </script>
 <script>
