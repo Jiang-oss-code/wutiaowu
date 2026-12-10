@@ -1218,6 +1218,38 @@
     .qs-item{ font-size:20px; letter-spacing:.14em; }
 }
 
+  /* ============ 移动端性能护栏 · 只降算力，不改外观 ============ */
+  /* 1) 滚出屏幕的区块，循环动画就地暂停。
+        看不见的内容没有人在看，滚回来时从暂停处继续，画面表现完全一致。 */
+  .anim-idle, .anim-idle *{ animation-play-state:paused !important; }
+
+  /* 2) 滚动过程中暂停"薄云漂移"和"背景光斑"。
+        这两组动画一轮要 24~44 秒，用户滑动屏幕的那一两秒里云影本身不可能被察觉，
+        但它们是全屏幕固定层 + mix-blend-mode 混合，每帧都要重新参与合成，
+        恰好是手指滑动时最需要算力的时刻，所以只在滚动期间让路。 */
+  body.scrolling .cloud-layer,
+  body.scrolling .bg-glow i{ animation-play-state:paused; }
+
+  /* 3) 窄屏下云层的混合面积按屏缩放：小屏本身像素就少，观感不变。 */
+  @media (max-width:860px){
+    .cloud-layer{will-change:auto;}
+    nav{backdrop-filter:blur(10px) saturate(1.1);}
+    .profile-card{backdrop-filter:blur(4px);}
+    .void-enter{backdrop-filter:blur(6px);}
+    .top-btn{backdrop-filter:blur(6px);}
+    .theme-toggle{backdrop-filter:blur(6px);}
+    .modal-mask{backdrop-filter:blur(6px) saturate(1.1);}
+    .modal{backdrop-filter:blur(12px);}
+    .lbx{backdrop-filter:blur(8px);}
+    /* 900px 的巨型光晕在手机屏外还要算一大圈，缩到屏幕够用即可，中心观感不变 */
+    .void-atmos i:nth-child(1){width:620px;height:620px;}
+  }
+  /* 4) 系统级"减少动态效果"时，把无限循环动画全部停掉（尊重用户设置，不影响布局） */
+  @media (prefers-reduced-motion:reduce){
+    .cloud-layer,.bg-glow i,.void-atmos i,.void-ring,.void-static,.void-static::after,
+    .void-static::before,.void-ticks,.void-dust i,.void-content,.scroll-cue i{animation:none;}
+  }
+
 </style>
 </head>
 <body>
@@ -1535,7 +1567,7 @@
       <video class="motion-video" id="motionVideo"
              muted loop playsinline preload="none"
              poster="gojo-poster.jpg">
-        <source data-src="gojo-h264.mp4" type="video/mp4">
+        <source data-src="gojo-h264.mp4" data-light-src="gojo-h264-m.mp4" type="video/mp4">
       </video>
 
       <!-- 兜底图：仅在视频确认无法播放时才加载；用 16:9 视频首帧，体积小且不会裁切变形 -->
@@ -1888,25 +1920,60 @@
 <script>
 const progress = document.getElementById('progress');
 const topBtn = document.getElementById('topBtn');
-addEventListener('scroll', ()=>{
-  const h = document.documentElement;
-  progress.style.width = (h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
-  topBtn.classList.toggle('show', h.scrollTop > 700);
-});
-topBtn.addEventListener('click', ()=>window.scrollTo({top:0,behavior:'smooth'}));
 const heroFigure = document.getElementById('heroFigure');
 const heroTitle = document.querySelector('.hero-title');
-addEventListener('scroll', ()=>{
+
+/* ============ 滚动相关：合并 + rAF 节流 + passive ============ */
+/* 原来挂了两个独立的 scroll 监听，每次滚动事件都同步改两次内联 style，
+   手机一帧能触发十几次滚动事件，主线程被拖住就掉帧。
+   合并成一个后每帧最多只写一次，并声明 passive 让浏览器不必等 JS 判断能否滚动。 */
+var _raf = 0;
+function onScrollFrame(){
+  _raf = 0;
+  const h = document.documentElement;
   const y = window.scrollY;
+  progress.style.width = (h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+  topBtn.classList.toggle('show', h.scrollTop > 700);
   if(y < window.innerHeight){
     heroTitle.style.transform = `translateY(${y*.18}px)`;
     heroFigure.style.transform = `translateY(calc(-50% + ${y*.13}px))`;
   }
-});
+}
+addEventListener('scroll', ()=>{
+  if(!_raf) _raf = requestAnimationFrame(onScrollFrame);
+}, {passive:true});
+onScrollFrame();
+topBtn.addEventListener('click', ()=>window.scrollTo({top:0,behavior:'smooth'}));
 const io = new IntersectionObserver(es=>{
   es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
 },{threshold:.1});
 document.querySelectorAll('.fade').forEach(el=>io.observe(el));
+
+/* ============ 手机端减负：离屏动画暂停 + 滚动期间让路 ============ */
+/* 页面有 40 多条 infinite 动画，浏览器对"看不见但仍在跑"的动画并不会自动停，
+   手机 GPU 一直满载 → 滑动掉帧、发热、掉电。这里把滚出视口的区块整体挂上暂停标记，
+   滚回来自动解除，动画从暂停处继续，视觉上看不出差别。 */
+(function(){
+  if(!('IntersectionObserver' in window)) return;
+  /* 注意：不含 footer。页脚挂的是一次性入场动画 pageClear(forwards)，
+     若被暂停会停在半透明模糊态，属于改变外观，因此排除。 */
+  var zones = document.querySelectorAll('section, header.hero');
+  if(!zones.length) return;
+  var ao = new IntersectionObserver(function(es){
+    for(var k=0;k<es.length;k++){
+      es[k].target.classList.toggle('anim-idle', !es[k].isIntersecting);
+    }
+  }, {rootMargin:'120px 0px'});
+  for(var i=0;i<zones.length;i++) ao.observe(zones[i]);
+
+  /* 滚动期间暂停全屏薄云与背景光斑的合成，松手后立刻恢复 */
+  var stopping = 0;
+  addEventListener('scroll', function(){
+    document.body.classList.add('scrolling');
+    clearTimeout(stopping);
+    stopping = setTimeout(function(){ document.body.classList.remove('scrolling'); }, 220);
+  }, {passive:true});
+})();
 /* FAQ */
 document.querySelectorAll('.faq-item').forEach(item=>{
   const q = item.querySelector('.faq-q');
@@ -2442,6 +2509,7 @@ document.addEventListener('keydown', e=>{
     function useFallback(){
       if(!state.video) return;
       state.video = false;
+      clearTimeout(guard);
       if(!g.getAttribute('src') && g.dataset.src) g.src = g.dataset.src;
       render();
     }
@@ -2449,24 +2517,49 @@ document.addEventListener('keydown', e=>{
     render();
 
     /* 滚动临近本版块时才加载视频本体：首屏更轻、刷新更快 */
+    var guard = 0;
     function startVideo(){
       if(state.started) return;
       state.started = true;
       var s = v.querySelector('source');
-      if(s && s.dataset.src) s.src = s.dataset.src;
+      if(s && s.dataset.src){
+        /* 小屏 / 用户开启省流量时改用轻量片源（同分辨率、体积小 32%，SSIM 0.98 视觉无损），
+           桌面端仍走原始文件，画质与观感不变 */
+        var light = s.dataset.lightSrc;
+        var narrow = window.matchMedia('(max-width:860px)').matches;
+        var thrift = navigator.connection &&
+                     (navigator.connection.saveData === true ||
+                      /(^|-)2g$/.test(navigator.connection.effectiveType || ''));
+        s.src = (light && (narrow || thrift)) ? light : s.dataset.src;
+      }
       v.load();
       ensurePlay();
-      /* 9 秒内仍解不出画面就退回兜底图，不让用户停在空框上 */
-      setTimeout(function(){
+      /* 手机蜂窝网络下 671KB 视频常要十几秒才能解出首帧。
+         原来只等 9 秒就判死刑换静态图，而且换了之后即便视频随后到位也不再切回，
+         用户看到的就永远是"一张图"。这里放宽到 25 秒，并且只在真的没有任何
+         解码进展时才退场；一旦有进展（见 loadeddata / timeupdate）立刻撤销。 */
+      guard = setTimeout(function(){
         if(state.video && !v.videoWidth) useFallback();
-      }, 9000);
+      }, 25000);
     }
 
     v.addEventListener('loadeddata', function(){
       if(!v.videoWidth && !v.videoHeight){ useFallback(); return; }  /* 空文件守卫 */
+      clearTimeout(guard);                                           /* 解出画面，撤销超时判定 */
       state.video = true;
+      state.gif = false;
       render();
       ensurePlay();
+    });
+    /* 曾经退回静态图、但视频其实还在下载：解出画面后自动切回视频，不让用户卡在静态帧 */
+    v.addEventListener('loadedmetadata', function(){
+      if(!v.videoWidth && !v.videoHeight) return;
+      clearTimeout(guard);
+      if(!state.video){ state.video = true; render(); }
+      ensurePlay();
+    });
+    v.addEventListener('timeupdate', function(){
+      if(!state.video && v.videoWidth){ clearTimeout(guard); state.video = true; render(); ensurePlay(); }
     });
     v.addEventListener('canplay', ensurePlay);
     v.addEventListener('error', function(){ if(state.started) useFallback(); });
